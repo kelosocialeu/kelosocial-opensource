@@ -23,6 +23,8 @@ jobs:
         run: npm ci
       - name: Vérifier TypeScript
         run: npx tsc --noEmit
+      - name: Vérifier le build de production
+        run: npm run build
 
       - name: Vérifier l'absence des intégrations privées d'origine
         shell: bash
