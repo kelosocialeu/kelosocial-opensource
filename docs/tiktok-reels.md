@@ -1,76 +1,41 @@
-# Intégration TikTok dans les Réels Kelo Social
+# TikTok dans les Réels
 
-## Périmètre de la première version
+Cette intégration optionnelle permet d'afficher des vidéos TikTok publiques dans le lecteur vertical de l'application.
 
-Cette intégration concerne exclusivement `/reels`. Le fil classique `/feed` n'est pas modifié.
+## Fonctionnement
 
-- Les vidéos AT Protocol continuent d'être lues avec le lecteur HLS existant.
-- Les vidéos TikTok sont rendues dans le lecteur vertical avec le lecteur officiel TikTok Embed Player.
-- Les utilisateurs peuvent coller une URL de vidéo publique TikTok. L'API valide l'hôte et le format, résout les liens courts TikTok et récupère les métadonnées via `https://www.tiktok.com/oembed`.
-- Aucun fichier vidéo TikTok n'est téléchargé, copié ou ré-hébergé par Kelo Social.
-- Le mélange initial est simple : une vidéo TikTok après trois vidéos AT Protocol dans « Pour toi ».
+- Les vidéos AT Protocol restent lues avec le lecteur HLS existant.
+- Les vidéos TikTok utilisent le lecteur officiel TikTok Embed Player.
+- Les métadonnées publiques sont récupérées via l'API oEmbed de TikTok.
+- Les vidéos restent hébergées par TikTok ; cette application ne les télécharge pas et ne les ré-héberge pas.
+- Les intégrations TikTok nécessitent une configuration et des données publiées dans le dépôt AT Protocol choisi par l'exploitant.
 
-## Curation et stockage
+## Configuration
 
-Il n'y a pas de nouvelle base de données SQL à déployer. Les sélections sont stockées comme records AT Protocol dans le dépôt du compte administrateur Kelo, sur le PDS existant.
+Les paramètres sont facultatifs. Sans dépôt configuré, le fil n'affiche aucune vidéo TikTok.
 
-| Collection | Rôle | Champs principaux |
-|---|---|---|
-| `eu.kelosocial.reels.tiktokcreator` | Créateurs choisis par Kelo | `handle`, `profileUrl`, `displayName`, `status`, `createdAt` |
-| `eu.kelosocial.reels.tiktokvideo` | Vidéos référencées | `id`, `videoId`, `url`, `authorName`, `authorUrl`, `title`, `thumbnailUrl`, `source`, `status`, `createdAt`, `addedBy` |
-| `eu.kelosocial.reels.tiktokblock` | Créateurs bloqués | `handle`, `createdAt` |
+- `TIKTOK_REPO_PDS_URL` : URL du PDS qui héberge les données publiques.
+- `TIKTOK_REPO_DID` : DID du dépôt de données.
+- `TIKTOK_VIDEO_COLLECTION` : collection des vidéos, par défaut `app.example.reels.tiktokvideo`.
+- `TIKTOK_CREATOR_COLLECTION` : collection des créateurs, par défaut `app.example.reels.tiktokcreator`.
+- `TIKTOK_BLOCK_COLLECTION` : collection des comptes bloqués, par défaut `app.example.reels.tiktokblock`.
+- `TIKTOK_LIKE_COLLECTION` : collection des J'aime, par défaut `app.example.reels.tiktoklike`.
+- `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_SESSION_SECRET` : paramètres facultatifs pour Sign in with TikTok.
+- `APP_BASE_URL` : URL HTTPS publique de cette instance, utilisée pour le callback OAuth.
 
-Les records de curation sont publiés par le compte technique configuré avec `KELO_ADMIN_ATPROTO_IDENTIFIER`, `KELO_ADMIN_ATPROTO_PASSWORD` et `KELO_ADMIN_PDS_URL`. Les vidéos `curated` ne sont visibles dans le fil que si leur créateur est toujours sélectionné. Les vidéos `community` soumises par les utilisateurs sont visibles sauf si le créateur est bloqué. Un blocage retire les vidéos existantes et empêche les nouveaux liens de ce compte.
+Les collections AT Protocol doivent être publiées selon les lexiques utilisés par l'instance. Les noms `app.example.*` sont des espaces réservés : créez vos propres lexiques avant d'activer cette fonction.
 
-## Endpoints
+## Routes publiques
 
-### Application Kelo Social
+- `GET /api/reels/tiktok` : lecture du fil TikTok public.
+- `GET /api/reels/tiktok/creators/search?q=...` : recherche parmi les créateurs publiés.
+- `POST /api/reels/tiktok/like` : ajout ou retrait d'un J'aime par un utilisateur connecté.
+- `GET /api/reels/tiktok/creator/[handle]` : consultation d'un profil public, si les données sont configurées.
+- `/tiktok/connect` : parcours facultatif de connexion TikTok.
 
-- `GET /api/reels/tiktok` : vidéos TikTok actives du fil Réels.
-- `POST /api/reels/tiktok` : ajoute une URL soumise par un utilisateur connecté ; le corps contient `url` et `session`.
-- `POST /api/admin/reels/tiktok` : actions de curation authentifiées par une session administrateur (`list`, `creator`, `video`, `block`).
-- `GET /api/internal/reels/tiktok` : lecture de la console de modération, protégée par Bearer token.
-- `POST /api/internal/reels/tiktok` : ajout d'un créateur, d'une vidéo ou blocage.
-- `DELETE /api/internal/reels/tiktok` : retrait d'un créateur/vidéo ou déblocage.
+## Limites
 
-### Console de modération
-
-- `/dashboard/reels` : sélection des créateurs, ajout des vidéos, blocage et retrait.
-- `/api/reels` : proxy serveur-à-serveur ; le secret n'est jamais transmis au navigateur.
-
-## Configuration serveur
-
-Même secret aléatoire de 64 caractères dans les deux services :
-
-- Render / service `kelo-social` : `KELO_REELS_ADMIN_TOKEN`.
-- Vercel / projet `moderation-pds-kelosocial-eu` : `KELO_SOCIAL_REELS_ADMIN_TOKEN`.
-- Vercel : `KELO_SOCIAL_REELS_API_URL=https://kelosocial.eu`.
-
-Ne jamais préfixer le secret par `NEXT_PUBLIC_`.
-
-
-
-
-
-
-- L’API de demande utilise exclusivement la session TikTok chiffrée et httpOnly. Elle ne crée pas de session AT Protocol et ne donne aucun droit d’écriture dans Kelo Social.
-
-
-## Identités et certifications
-
-Les comptes connectés avec TikTok apparaissent dans la même recherche d’administration que les comptes AT Protocol. Ils sont identifiés comme comptes TikTok externes et ne peuvent pas recevoir de certification Kelo Social ni devenir certificateurs de confiance : ces statuts sont réservés aux identités AT Protocol disposant d’un DID. La connexion TikTok ne crée jamais de DID ni de session AT Protocol.
-
-## Limites fonctionnelles connues
-
-1. oEmbed fournit les métadonnées d'une URL vidéo, pas une liste des vidéos récentes d'un créateur. Dans cette version, la sélection d'un compte et l'ajout de chaque vidéo sont deux opérations distinctes.
-2. Pour lister automatiquement les publications d'un créateur, il faudra passer par le Display API TikTok avec l'autorisation OAuth et le scope `video.list` du créateur.
-3. Le lecteur embarqué reste contrôlé par TikTok. Le lecteur officiel accepte les messages `play`, `pause`, `mute`, `unMute` et expose des événements d'état et de temps. L'autoplay peut être refusé par le navigateur.
-4. Si TikTok retire ou privatise une vidéo, le lecteur officiel renvoie une erreur INVALID_VIDEO ; Kelo relance alors oEmbed côté serveur et marque le record removed si TikTok confirme que la vidéo n’est plus intégrable. Les erreurs réseau temporaires ne retirent pas la vidéo.
-
-## Hors périmètre de cette première version
-
-- demandes officielles des créateurs non-inscrits et portail dédié ;
-- demandes de retrait automatisées ;
-- historique de visionnage, centres d'intérêt et recommandations personnalisées ;
-- signaux de visionnage, likes, skips et partages TikTok ;
-- analyse RGPD complète et interface de suppression des préférences.
+1. oEmbed fournit les métadonnées d'une vidéo, pas l'ensemble des publications récentes d'un créateur.
+2. Le lecteur embarqué reste contrôlé par TikTok et l'autoplay peut être refusé par le navigateur.
+3. Si TikTok retire ou privatise une vidéo, son lecteur peut devenir indisponible.
+4. Les fonctions de curation et de gestion interne ne font pas partie de cette édition publique.
