@@ -1,5 +1,6 @@
 Références restantes à examiner :
 
+README.md:15: Cette édition ne comprend pas les interfaces et API d'administration internes, les outils privés de l'équipe d'origine, ni Kelo ID (connexion, QR codes, API, vérification et synchronisations).
 hooks/useIdentityVerification.ts:15: } from "@/lib/atproto/identity-verifications";
 hooks/useIdentityVerification.ts:17: import { syncKeloIdStatus } from "@/lib/kelo-id/status-sync";
 hooks/useIdentityVerification.ts:124: // Kelo ID is the preferred source. Only one request is allowed for a DID
