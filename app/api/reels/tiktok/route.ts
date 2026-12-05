@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { addTikTokVideo, listTikTokVideos } from "@/lib/reels/tiktok";
-import { verifySession } from "@/lib/server/verify-session";
+import { listTikTokVideos } from "@/lib/reels/tiktok";
 
 export const runtime = "nodejs";
-
-const submissionWindows = new Map<string, { startedAt: number; count: number }>();
 
 export async function GET() {
   try {
@@ -14,11 +11,4 @@ export async function GET() {
     console.error("[reels/tiktok] lecture impossible", error);
     return NextResponse.json({ videos: [], warning: "TikTok temporairement indisponible." }, { status: 200 });
   }
-}
-
-export async function POST() {
-  return NextResponse.json(
-    { error: "Les vidéos TikTok sont ajoutées exclusivement par Kelo Modération." },
-    { status: 403, headers: { "Cache-Control": "no-store" } }
-  );
 }
