@@ -3,10 +3,10 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { AtpAgent } from "@atproto/api";
 
-export const TIKTOK_VIDEO_COLLECTION = "eu.kelosocial.reels.tiktokvideo";
-export const TIKTOK_CREATOR_COLLECTION = "eu.kelosocial.reels.tiktokcreator";
-export const TIKTOK_BLOCK_COLLECTION = "eu.kelosocial.reels.tiktokblock";
-export const TIKTOK_LIKE_COLLECTION = "eu.kelosocial.reels.tiktoklike";
+export const TIKTOK_VIDEO_COLLECTION = process.env.TIKTOK_VIDEO_COLLECTION?.trim() || "app.example.reels.tiktokvideo";
+export const TIKTOK_CREATOR_COLLECTION = process.env.TIKTOK_CREATOR_COLLECTION?.trim() || "app.example.reels.tiktokcreator";
+export const TIKTOK_BLOCK_COLLECTION = process.env.TIKTOK_BLOCK_COLLECTION?.trim() || "app.example.reels.tiktokblock";
+export const TIKTOK_LIKE_COLLECTION = process.env.TIKTOK_LIKE_COLLECTION?.trim() || "app.example.reels.tiktoklike";
 
 export type TikTokVideoRecord = {
   id: string;
@@ -233,7 +233,7 @@ export async function getTikTokCreatorProfile(input: unknown) {
 }
 
 /** Search TikTok identities explicitly connected through Login Kit. They are not AT Protocol accounts. */
-/** Search TikTok creators selected for Kelo Social, whether or not they have completed Login Kit. */
+/** Search TikTok creators selected for this instance, whether or not they have completed Login Kit. */
 export async function searchAuthorizedTikTokCreators(query: string) {
   const normalized = query.trim().replace(/^@/, "").toLowerCase();
   if (normalized.length < 2) return [];
@@ -297,14 +297,14 @@ export async function listTikTokAdminData() {
 }
 
 export async function addTikTokVideo(input: unknown, source: "curated" | "community", addedBy?: string) {
-  if (source !== "curated") throw new Error("Les vidéos TikTok doivent être sélectionnées par Kelo Modération.");
+  if (source !== "curated") throw new Error("Les vidéos TikTok doivent être sélectionnées par the moderation team of this instance.");
   const metadata = await fetchTikTokOEmbed(input);
   const handle = metadata.authorUrl.match(/@([^/?]+)/)?.[1]?.toLowerCase() || "";
   const blocked = (await listCollection<{ handle: string }>(TIKTOK_BLOCK_COLLECTION)).some((x) => String(x.value.handle).toLowerCase() === handle);
   if (blocked) throw new Error("Ce créateur est bloqué et ses vidéos ne peuvent pas apparaître dans les Réels.");
   if (source === "curated") {
     const selected = (await listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION)).some((x) => String(x.value.handle).toLowerCase() === handle);
-    if (!selected) throw new Error("Ajoute d’abord ce créateur à la sélection Kelo avant d’ajouter sa vidéo.");
+    if (!selected) throw new Error("Ajoute d’abord ce créateur à la sélection de cette instance avant d’ajouter sa vidéo.");
   }
   const record: TikTokVideoRecord = { ...metadata, id: metadata.videoId, source, status: "active", createdAt: new Date().toISOString(), ...(addedBy ? { addedBy } : {}) };
   await putRecord(TIKTOK_VIDEO_COLLECTION, metadata.videoId, record as unknown as Record<string, unknown>);
@@ -340,7 +340,7 @@ function normalizeTikTokCreatorHandle(input: unknown) {
 }
 
 
-/** Persist a creator who has explicitly authorized Kelo Social through TikTok Login Kit. */
+/** Persist a creator who has explicitly authorized this instance through TikTok Login Kit. */
 export async function saveAuthorizedTikTokCreator(input: {
   username?: string;
   profileUrl?: string | null;
