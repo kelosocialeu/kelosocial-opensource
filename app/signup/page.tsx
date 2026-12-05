@@ -27,7 +27,9 @@ function SignupForm() {
   const [error, setError] = useState("");
 
   const age = useMemo(() => getAge(birthDate), [birthDate]);
-  const valid = Boolean(birthDate) && age >= 18;\n  const pdsConfigured = isPdsSignupConfigured();\n  const pdsHost = PDS_OAUTH_URL ? new URL(PDS_OAUTH_URL).host : "";
+  const valid = Boolean(birthDate) && age >= 18;
+  const pdsConfigured = isPdsSignupConfigured();
+  const pdsHost = PDS_OAUTH_URL ? new URL(PDS_OAUTH_URL).host : "";
 
   const createAccount = async () => {
     if (!valid) return;
@@ -38,7 +40,7 @@ function SignupForm() {
       const oauthReturn = searchParams.get("oauth_return") || "/login";
       await startPdsSignup(oauthReturn);
     } catch (err) {
-      console.error("Kelo PDS OAuth signup failed:", err);
+      console.error("AT Protocol OAuth signup failed:", err);
       setLoading(false);
       setError(
         err instanceof Error
@@ -57,9 +59,9 @@ function SignupForm() {
         <div className="rounded-3xl border border-violet-100 bg-violet-50/70 p-5">
           <p className="font-extrabold text-kelo-text">🔐 Création sécurisée auprès de votre PDS</p>
           <p className="mt-2 text-sm leading-6 text-kelo-muted">
-            En continuant, vous serez redirigé vers <strong>pds.kelosocial.eu</strong>.
+            En continuant, vous serez redirigé vers <strong>le PDS configuré</strong>.
             Le PDS réalise lui-même la création du compte, le choix de votre handle,
-            le mot de passe, l’e-mail et les contrôles anti-abus. Kelo Social ne
+            le mot de passe, l’e-mail et les contrôles anti-abus. Cette application ne
             récupère pas votre mot de passe.
           </p>
         </div>
@@ -104,7 +106,9 @@ function SignupForm() {
         </div>
       </div>
 
-      {!pdsConfigured && <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">La création de compte est désactivée. Configurez NEXT_PUBLIC_PDS_URL et les paramètres OAuth dans votre déploiement.</p>}\n\n      <div className="mt-6 border-t border-kelo-border pt-4 text-center text-sm text-kelo-muted">
+      {!pdsConfigured && <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">La création de compte est désactivée. Configurez NEXT_PUBLIC_PDS_URL et les paramètres OAuth dans votre déploiement.</p>}
+
+      <div className="mt-6 border-t border-kelo-border pt-4 text-center text-sm text-kelo-muted">
         Vous avez déjà un compte ?{" "}
         <Link href="/login" className="font-bold text-kelo-primary hover:underline">
           Se connecter
