@@ -33,8 +33,9 @@ jobs:
           test ! -e app/admin
           test ! -e app/api/admin
           test ! -e app/verifier
+          test ! -e app/api/register/route.ts
           test ! -e components/admin
-          if grep -RniE 'Kelo ID|kelo-id|qr-kelo-id|pds\\.kelosocial\\.eu|KELO_ADMIN|mod\\.kelosocial\\.eu|kelosocial\\.sirv\\.com' app components hooks lib scripts public docs --exclude='README.md' 2>/dev/null; then
+          if grep -RniE 'Kelo ID|kelo-id|qr-kelo-id|pds\\.kelosocial\\.eu|KELO_ADMIN|PDS_ADMIN_PASSWORD|ADMIN_DIDS|mod\\.kelosocial\\.eu|kelosocial\\.sirv\\.com' app components hooks lib scripts public docs --exclude='README.md' 2>/dev/null; then
             echo "Une référence à une intégration privée Kelo a été trouvée."
             exit 1
           fi
