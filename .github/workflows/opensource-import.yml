@@ -18,16 +18,24 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Récupérer le dépôt source
+        uses: actions/checkout@v4
+        with:
+          repository: kelosocialeu/kelo-social
+          ref: main
+          path: kelo-source
+          persist-credentials: false
+
       - name: Copier et nettoyer le code public
         shell: bash
         run: |
           set -euxo pipefail
           trap 'code=$?; echo "IMPORT_FAILED=$code"; git status --short; exit "$code"' ERR
 
-          git clone --depth 1 --branch main https://github.com/kelosocialeu/kelo-social.git /tmp/kelo-source
+          test -d kelo-source/.git
 
           # Copier les sources sans toucher au dépôt Git de destination.
-          tar -C /tmp/kelo-source --exclude=.git -cf - . | tar -C . -xf -
+          tar -C kelo-source --exclude=.git -cf - . | tar -C . -xf -
 
           # Retirer les éléments internes d'administration.
           rm -rf app/admin app/api/admin components/admin
