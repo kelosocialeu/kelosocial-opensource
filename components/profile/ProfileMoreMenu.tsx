@@ -4,7 +4,7 @@ import { MoreHorizontal, Ban, Flag, EyeOff, Link2 } from "lucide-react";
 import ReportDialog from "@/components/feed/ReportDialog";
 import { blockActor, unblockActorByDid, isActorBlocked, muteActor, reportAccount, ReportReason } from "@/lib/atproto/moderation";
 
-interface ProfileMoreMenuProps { did: string; handle: string; onBlocked?: () => void; onMuted?: () => void; }
+interface ProfileMoreMenuProps { did: string; handle: string; onBlocked?: () => void; onMuted?: () => void; displayName?: string; avatar?: string; }
 
 export default function ProfileMoreMenu({ did, handle, onBlocked, onMuted }: ProfileMoreMenuProps) {
   const [open, setOpen] = useState(false);
