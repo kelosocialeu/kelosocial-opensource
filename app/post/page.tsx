@@ -387,7 +387,7 @@ function PostThreadContent() {
         {loading && (
           <div className="flex justify-center py-12">
             <img
-              src="https://kelosocial.sirv.com/logo.png"
+              src="/brand-placeholder.svg"
               alt="Chargement"
               className="h-12 w-12 animate-spin object-contain"
             />
@@ -503,7 +503,7 @@ export default function PostThreadPage() {
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-kelo-background font-sans text-kelo-muted">
           <img
-            src="https://kelosocial.sirv.com/logo.png"
+            src="/brand-placeholder.svg"
             alt="Chargement"
             className="h-12 w-12 animate-spin object-contain"
           />
