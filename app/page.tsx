@@ -41,7 +41,7 @@ export default function LandingPage() {
 
   const features = [
     [t("landing.cards.algorithm.title", "Votre algorithme"), t("landing.cards.algorithm.text", "Choisissez le niveau d’algorithme qui vous convient dans les paramètres.")],
-    [t("landing.cards.identity.title", "Kelo ID"), t("landing.cards.identity.text", "Une identité vérifiable pour mieux distinguer les différents types de comptes.")],
+    [t("landing.cards.identity.title", "Une communauté ouverte"), t("landing.cards.identity.text", "Échangez librement avec les communautés compatibles avec AT Protocol.")],
     [t("landing.cards.federation.title", "AT Protocol"), t("landing.cards.federation.text", "Une technologie ouverte qui permet à différents services sociaux de communiquer entre eux.")],
   ];
 
@@ -118,7 +118,7 @@ export default function LandingPage() {
             <div className={`mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm font-semibold lg:justify-start ${dark ? "text-gray-200" : "text-gray-700"}`}>
               <span>✓ {t("landing.hero.atproto", "Basé sur AT Protocol")}</span>
               <span>✓ {t("landing.hero.pds", "Architecture ouverte")}</span>
-              <span>✓ {t("landing.hero.verify", "Kelo ID")}</span>
+              <span>✓ {t("landing.hero.verify", "Communauté ouverte")}</span>
             </div>
           </div>
 
@@ -308,7 +308,7 @@ export default function LandingPage() {
           <div className={`rounded-[2rem] border p-7 sm:p-9 ${dark ? "border-white/10 bg-white/[0.04]" : "border-[#E6E8F5] bg-[#F8F9FF]"}`}>
             <div className="mb-5 h-1.5 w-20 rounded-full bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#EC4899]" />
             <p className={`text-base leading-8 ${dark ? "text-gray-300" : "text-gray-600"}`}>
-              {t("landing.about.description", "Publiez, échangez et découvrez du contenu dans un espace pensé pour être simple, vivant et personnalisable. Choisissez votre expérience algorithmique et utilisez Kelo ID lorsque vous souhaitez vérifier votre identité.")}
+              {t("landing.about.description", "Publiez, échangez et découvrez du contenu dans un espace pensé pour être simple, vivant et personnalisable. Choisissez votre expérience algorithmique et échangez avec une communauté ouverte et interopérable.")}
             </p>
           </div>
         </div>
@@ -350,7 +350,7 @@ export default function LandingPage() {
 
       <section aria-label="Kelo Social et les technologies ouvertes" className={`overflow-hidden border-y py-6 sm:py-7 ${dark ? "border-white/10 bg-white/[0.04]" : "border-[#E8EAF5] bg-white"}`}>
         <div className={`flex min-w-max animate-[marquee_22s_linear_infinite] gap-10 text-sm font-extrabold uppercase tracking-[0.16em] sm:text-base ${dark ? "text-gray-200" : "text-[#45416F]"}`}>
-          <span>KELO SOCIAL</span><span>✦</span><span>KELO ID</span><span>✦</span><span>AT PROTOCOL</span><span>✦</span><span>RÉSEAU SOCIAL OUVERT</span><span>✦</span><span>KELO SOCIAL</span><span>✦</span><span>KELO ID</span><span>✦</span><span>AT PROTOCOL</span>
+          <span>KELO SOCIAL</span><span>✦</span><span>COMMUNAUTÉ</span><span>✦</span><span>AT PROTOCOL</span><span>✦</span><span>RÉSEAU SOCIAL OUVERT</span><span>✦</span><span>KELO SOCIAL</span><span>✦</span><span>KELO ID</span><span>✦</span><span>AT PROTOCOL</span>
         </div>
       </section>
 
