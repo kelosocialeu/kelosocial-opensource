@@ -102,7 +102,7 @@ export async function GET() {
 export async function POST(request: Request) {
   if (!configured()) {
     return NextResponse.json(
-      { error: "Le service d’avis doit encore être configuré par l’administration." },
+      { error: "Le service d’avis doit encore être configuré par l’exploitant de cette instance." },
       { status: 503 }
     );
   }
