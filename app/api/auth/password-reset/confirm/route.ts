@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     }
 
     let pdsUrl = normalizeOrigin(
-      process.env.DEFAULT_PDS_URL || process.env.ATPROTO_PDS_URL || ""
+      process.env.DEFAULT_PDS_URL || process.env.ATPROTO_PDS_URL || process.env.PDS_URL || ""
     );
 
     if (!pdsUrl && !identifier) {
