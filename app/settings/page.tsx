@@ -5,7 +5,6 @@ import { LogOut, Settings2 } from "lucide-react";
 import Sidebar from "@/components/layout/Sidebar";
 import SettingsNav,{SettingsSection} from "@/components/settings/SettingsNav";
 import AccountSection from "@/components/settings/AccountSection";
-import RobotAccountSection from "@/components/settings/RobotAccountSection";
 import IdentitySection from "@/components/settings/IdentitySection";
 import DisplaySection from "@/components/settings/DisplaySection";
 import ModerationSection from "@/components/settings/ModerationSection";
@@ -67,7 +66,7 @@ export default function SettingsPage(){
             </div>
           </div>
           <div className="settings-content-body">
-            {section==="account"&&<><AccountSection/><RobotAccountSection/></>}
+            {section==="account"&&<><AccountSection/></>}
             {section==="identity"&&<IdentitySection/>}
             {section==="appearance"&&<DisplaySection/>}
             {section==="moderation"&&<ModerationSection/>}
