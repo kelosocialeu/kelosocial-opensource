@@ -1,11 +1,8 @@
 import { NextResponse } from "next/server";
 import { AtpAgent } from "@atproto/api";
 
-const KELO_PDS_URL = (
-  process.env.KELO_PDS_URL ||
-  process.env.NEXT_PUBLIC_KELO_PDS_URL ||
-  "https://pds.kelosocial.eu"
-).replace(/\/$/, "");
+const PDS_URL = (process.env.PDS_URL || process.env.NEXT_PUBLIC_PDS_URL || "").trim().replace(/\/$/, "");
+const PDS_HANDLE_DOMAIN = (process.env.PDS_HANDLE_DOMAIN || "").trim().replace(/^@/, "").replace(/^\./, "").toLowerCase();
 
 function normalizeHandle(value: string): string {
   return value.trim().replace(/^@/, "").toLowerCase();
@@ -39,11 +36,11 @@ interface PdsSignupRequirements {
 
 async function getPdsSignupRequirements(): Promise<PdsSignupRequirements> {
   const response = await fetch(
-    `${KELO_PDS_URL}/xrpc/com.atproto.server.describeServer`,
+    `${PDS_URL}/xrpc/com.atproto.server.describeServer`,
     { headers: { Accept: "application/json" }, cache: "no-store" }
   );
   if (!response.ok) {
-    throw new Error(`Impossible de vérifier la configuration du PDS Kelo Social (${response.status}).`);
+    throw new Error(`Impossible de vérifier la configuration du PDS (${response.status}).`);
   }
   const data = (await response.json()) as {
     inviteCodeRequired?: boolean;
@@ -58,10 +55,10 @@ async function getPdsSignupRequirements(): Promise<PdsSignupRequirements> {
 async function createInviteCode(): Promise<string> {
   const adminPassword = process.env.PDS_ADMIN_PASSWORD;
   if (!adminPassword) {
-    throw new Error("Le PDS exige un code d'invitation mais PDS_ADMIN_PASSWORD n'est pas configuré sur Kelo Social.");
+    throw new Error("Le PDS exige un code d'invitation mais PDS_ADMIN_PASSWORD n'est pas configuré.");
   }
   const response = await fetch(
-    `${KELO_PDS_URL}/xrpc/com.atproto.server.createInviteCode`,
+    `${PDS_URL}/xrpc/com.atproto.server.createInviteCode`,
     {
       method: "POST",
       headers: {
@@ -133,7 +130,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Vous devez avoir 18 ans ou plus pour vous inscrire." }, { status: 403 });
     }
 
-    const fullHandle = handle.includes(".") ? handle : `${handle}.kelosocial.eu`;
+    const fullHandle = handle.includes(".") ? handle : PDS_HANDLE_DOMAIN ? `${handle}.${PDS_HANDLE_DOMAIN}` : "";
+    if (!PDS_URL) return NextResponse.json({ error: "PDS_URL doit être configuré pour activer les inscriptions." }, { status: 503 });
+    if (!fullHandle) return NextResponse.json({ error: "Indiquez un handle complet ou configurez PDS_HANDLE_DOMAIN." }, { status: 400 });
+
     const requirements = await getPdsSignupRequirements();
 
     if (requirements.verificationRequired && !verificationCode) {
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
     }
 
     const inviteCode = requirements.inviteCodeRequired ? await createInviteCode() : undefined;
-    const agent = new AtpAgent({ service: KELO_PDS_URL });
+    const agent = new AtpAgent({ service: PDS_URL });
 
     await agent.createAccount({
       email,
@@ -158,9 +158,9 @@ export async function POST(request: Request) {
       ...(verificationCode ? { verificationCode } : {}),
     });
 
-    return NextResponse.json({ success: true, handle: fullHandle, pdsUrl: KELO_PDS_URL });
+    return NextResponse.json({ success: true, handle: fullHandle, pdsUrl: PDS_URL });
   } catch (error: unknown) {
-    console.error("Kelo Social registration error:", error);
+    console.error("Registration error:", error);
     const mapped = mapRegistrationError(error);
     return NextResponse.json({ error: mapped.message }, { status: mapped.status });
   }
