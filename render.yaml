@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kelo-social
+    name: social-network-opensource
     runtime: node
     plan: free
     branch: main
