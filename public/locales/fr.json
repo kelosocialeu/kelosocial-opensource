@@ -56,7 +56,6 @@
   "landing.federation.title": "Fédération",
   "landing.federation.description": "Compatible avec plusieurs PDS et l'ensemble de l'écosystème AT Protocol.",
   "landing.verification.title": "Vérification",
-  "landing.verification.description": "Les comptes peuvent être vérifiés grâce à Kelo ID et recevoir des badges de certification.",
   "landing.modern.title": "Moderne",
   "landing.modern.description": "Une interface rapide et pensée pour offrir une expérience agréable sur ordinateur comme sur mobile.",
   "auth.login.title": "Se connecter à Kelo Social",
