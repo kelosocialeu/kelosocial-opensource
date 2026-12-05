@@ -3,10 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgeCheck, Bell, Bookmark, Bot, Clapperboard, Hash, Home, ListChecks, LogOut, MessageCircle, PenSquare, Rocket, Search, Settings, ShieldCheck, User, X } from "lucide-react";
+import { Bell, Bookmark, Clapperboard, Hash, Home, ListChecks, LogOut, MessageCircle, PenSquare, Rocket, Search, Settings, User, X } from "lucide-react";
 import AccountSwitcher from "@/components/layout/AccountSwitcher";
 import Logo from "@/components/ui/Logo";
-import { useAdminRole } from "@/hooks/useAdminRole";
 import { useTranslation } from "@/components/providers/TranslationProvider";
 
 interface MobileDrawerProps { open: boolean; handle: string; onClose: () => void; onLogout: () => void; onCreatePost: () => void; }
@@ -34,8 +33,6 @@ function isRouteActive(pathname: string, href: string) {
 export default function MobileDrawer({ open, handle, onClose, onLogout, onCreatePost }: MobileDrawerProps) {
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { checked, isAdmin, isTrustedVerifier, canCertify } = useAdminRole();
-  const showVerifier = checked && !isAdmin && (isTrustedVerifier || canCertify);
 
 
   const navigate = (_event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -59,13 +56,7 @@ export default function MobileDrawer({ open, handle, onClose, onLogout, onCreate
         <button type="button" onClick={() => { onCreatePost(); onClose(); }} className="mb-4 flex w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-kelo-gradient py-3 font-bold text-white shadow-[0_12px_30px_rgba(139,92,246,0.3)] transition active:scale-[0.98]"><PenSquare className="h-4 w-4" />{t("nav.writePost", "Nouveau post")}</button>
         <nav className="flex flex-col gap-1">
           {NAV_ITEMS.map(({ href, key, fallback, icon: Icon }) => { const active = isRouteActive(pathname, href); return <Link key={href} href={href} prefetch onClick={(event) => navigate(event, href)} aria-current={active ? "page" : undefined} className={`flex touch-manipulation items-center gap-4 rounded-2xl px-4 py-3 text-sm font-semibold transition ${active ? "bg-kelo-gradient text-white shadow-sm" : "text-kelo-text hover:bg-white/60"}`}><Icon className="h-5 w-5 flex-shrink-0" /><span className="truncate">{t(key, fallback)}</span></Link>; })}
-          {showVerifier && <Link href="/verifier" prefetch onClick={(event) => navigate(event, "/verifier")} aria-current={isRouteActive(pathname, "/verifier") ? "page" : undefined} className={`flex touch-manipulation items-center gap-4 rounded-2xl px-4 py-3 text-sm font-semibold transition ${isRouteActive(pathname, "/verifier") ? "bg-kelo-gradient text-white shadow-sm" : "text-kelo-secondary hover:bg-white/60"}`}><BadgeCheck className="h-5 w-5" />{t("nav.verifier", "Panneau certificateur")}</Link>}
-          {checked && isAdmin && <div className="mt-3 rounded-2xl border border-kelo-primary/20 bg-white/55 p-2">
-            <p className="px-3 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-wider text-kelo-muted">{t("nav.administration", "Administration")}</p>
-            <Link href="/admin" prefetch onClick={(event) => navigate(event, "/admin")} className={`flex touch-manipulation items-center gap-4 rounded-xl px-3 py-3 text-sm font-semibold transition ${pathname === "/admin" ? "bg-kelo-gradient text-white shadow-sm" : "text-kelo-secondary hover:bg-white/70"}`}><ShieldCheck className="h-5 w-5" />{t("nav.admin", "Tableau de bord")}</Link>
-            <Link href="/admin/certifiers" prefetch onClick={(event) => navigate(event, "/admin/certifiers")} className={`flex touch-manipulation items-center gap-4 rounded-xl px-3 py-3 text-sm font-semibold transition ${isRouteActive(pathname, "/admin/certifiers") ? "bg-kelo-gradient text-white shadow-sm" : "text-kelo-secondary hover:bg-white/70"}`}><BadgeCheck className="h-5 w-5" />{t("nav.certifications", "Certifications")}</Link>
-            <Link href="/admin/certifiers" prefetch onClick={(event) => navigate(event, "/admin/certifiers")} className="flex touch-manipulation items-center gap-4 rounded-xl px-3 py-3 text-sm font-semibold text-kelo-secondary transition hover:bg-white/70"><Bot className="h-5 w-5" />{t("nav.robotAccounts", "Comptes robots")}</Link>
-          </div>}
+
         </nav>
       </div>
       <div className="relative border-t border-white/40 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-4"><button type="button" onClick={onLogout} className="flex w-full touch-manipulation items-center justify-center gap-2 rounded-2xl bg-white/65 py-3 text-sm font-bold text-kelo-text transition active:scale-[0.98]"><LogOut className="h-4 w-4" />{t("nav.logout", "Déconnexion")}</button></div>
