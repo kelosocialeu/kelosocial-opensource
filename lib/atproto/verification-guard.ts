@@ -1,51 +1,11 @@
-import {
-  getIdentityVerification,
-  IdentityVerificationRecord,
-} from "@/lib/atproto/identity-verifications";
-import { getOrStartKeloTrial, KeloTrialStatus } from "@/lib/atproto/kelo-trial";
-import { getAuthenticatedAgent, getStoredSession } from "@/services/auth.service";
+import { getStoredSession } from "@/services/auth.service";
 
 /**
- * Autorise les actions protégées si le compte est vérifié par Kelo ID
- * ou s'il se trouve encore dans les 48 heures suivant sa première connexion
- * à Kelo Social, quel que soit son PDS AT Protocol d'origine.
+ * Les contrôles d'identité externes ne sont pas inclus dans cette édition.
+ * Les actions qui utilisent ce garde-fou exigent uniquement une session active.
  */
-export async function requireIdentityVerification(): Promise<{
-  session: NonNullable<ReturnType<typeof getStoredSession>>;
-  verification: IdentityVerificationRecord | null;
-  trial?: KeloTrialStatus;
-}> {
+export async function requireIdentityVerification() {
   const session = getStoredSession();
-
-  if (!session) {
-    throw new Error("Vous devez être connecté.");
-  }
-
-  const verification = await getIdentityVerification(session.did);
-
-  if (verification) {
-    return {
-      session,
-      verification,
-    };
-  }
-
-  try {
-    const { agent } = await getAuthenticatedAgent();
-    const trial = await getOrStartKeloTrial(agent, session.did);
-
-    if (trial.active) {
-      return {
-        session,
-        verification: null,
-        trial,
-      };
-    }
-  } catch (error) {
-    console.warn("Impossible de vérifier la période d’essai Kelo Social :", error);
-  }
-
-  throw new Error(
-    "Votre période d’essai de 2 jours sur Kelo Social est terminée. Vérifiez votre compte avec Kelo ID pour continuer."
-  );
+  if (!session) throw new Error("Vous devez être connecté.");
+  return { session, verification: null as null };
 }
