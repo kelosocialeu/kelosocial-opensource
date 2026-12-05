@@ -48,10 +48,10 @@ export async function POST(request: Request) {
     }
 
     let pdsUrl = normalizeOrigin(
-      process.env.KELO_ADMIN_PDS_URL || "https://pds.kelosocial.eu"
+      process.env.DEFAULT_PDS_URL || process.env.ATPROTO_PDS_URL || ""
     );
 
-    if (identifier) {
+    if (!pdsUrl && !identifier) {\n      return NextResponse.json({ error: "Configurez DEFAULT_PDS_URL ou indiquez votre identifiant AT Protocol." }, { status: 400 });\n    }\n\n    if (identifier) {
       const normalizedIdentifier = identifier.trim().replace(/^@/, "");
       if (normalizedIdentifier.startsWith("did:web:")) {
         await assertPublicHostname(decodeURIComponent(normalizedIdentifier.slice("did:web:".length).split(":")[0]));
