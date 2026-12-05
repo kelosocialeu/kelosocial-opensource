@@ -70,12 +70,12 @@ export default function TikTokConnectPage() {
   return (
     <main className="min-h-screen bg-[#f7f7fa] px-4 py-10 text-[#17171d] dark:bg-[#101014] dark:text-white">
       <div className="mx-auto max-w-2xl">
-        <a href="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#6b65d8]">← Retour à Kelo Social</a>
+        <a href="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#6b65d8]">← Retour à l’accueil</a>
         <section className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-xl shadow-black/5 dark:border-white/10 dark:bg-[#1b1b22]">
           <div className="bg-gradient-to-r from-[#2563ff] to-[#8b5cff] px-7 py-8 text-white">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white/80"><span className="rounded-full bg-white/15 px-3 py-1">Kelo Social × TikTok</span></div>
+            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white/80"><span className="rounded-full bg-white/15 px-3 py-1">Social Network × TikTok</span></div>
             <h1 className="text-3xl font-bold tracking-tight">Connecter TikTok</h1>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-white/85">Autorise Kelo Social à afficher les informations de ton profil et, si la permission est disponible, tes vidéos publiques TikTok.</p>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-white/85">Autorise Social Network à afficher les informations de ton profil et, si la permission est disponible, tes vidéos publiques TikTok.</p>
           </div>
           <div className="space-y-6 p-6 sm:p-8">
             {error && <div role="alert" className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"><XCircle className="mt-0.5 h-5 w-5 shrink-0"/><span>{error}</span></div>}
@@ -105,11 +105,11 @@ export default function TikTokConnectPage() {
               <>
                 <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
                   <p className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"/> Connexion sécurisée via la page officielle TikTok.</p>
-                  <p className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"/> Aucun mot de passe TikTok n'est demandé à Kelo Social.</p>
+                  <p className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"/> Aucun mot de passe TikTok n'est demandé à Social Network.</p>
                   <p className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500"/> Les données affichées dépendent des permissions réellement accordées.</p>
                 </div>
                 <a href="/api/auth/tiktok/start" className="flex w-full items-center justify-center rounded-xl bg-black px-5 py-4 text-sm font-bold text-white transition hover:bg-[#25252b]">Continuer avec TikTok <ExternalLink className="ml-2 h-4 w-4"/></a>
-                <p className="text-center text-xs leading-5 text-gray-500">Page de démonstration de l'intégration TikTok de Kelo Social. La session de démonstration expire automatiquement après 30 minutes.</p>
+                <p className="text-center text-xs leading-5 text-gray-500">Page de démonstration de l'intégration TikTok de Social Network. La session de démonstration expire automatiquement après 30 minutes.</p>
               </>
             )}
           </div>
