@@ -1,5 +1,5 @@
-const APP_NAME = "Kelo Social";
-const DEFAULT_ICON = "/api/app-icon";
+const APP_NAME = "Social Network";
+const DEFAULT_ICON = "/brand-placeholder.svg";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -42,7 +42,7 @@ self.addEventListener("push", (event) => {
       body: payload.body || "Vous avez une nouvelle notification.",
       icon: payload.icon || DEFAULT_ICON,
       badge: payload.badge || DEFAULT_ICON,
-      tag: payload.tag || "kelo-social",
+      tag: payload.tag || "social-network",
       renotify: Boolean(payload.renotify),
       data: { url: payload.url || "/notifications" },
     })
