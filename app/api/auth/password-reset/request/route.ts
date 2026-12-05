@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Saisissez votre handle ou votre adresse e-mail." }, { status: 400 });
     }
 
-    let targetPdsUrl = normalizeOrigin(process.env.DEFAULT_PDS_URL || process.env.ATPROTO_PDS_URL || "");
+    let targetPdsUrl = normalizeOrigin(process.env.DEFAULT_PDS_URL || process.env.ATPROTO_PDS_URL || process.env.PDS_URL || "");
     let email = suppliedEmail;
 
     if (identifier) {
