@@ -19,14 +19,14 @@ export default function LandingPage() {
   }, [checked, session, router]);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("kelo-landing-theme");
+    const saved = window.localStorage.getItem("social-network-landing-theme");
     setDark(saved === "dark");
   }, []);
 
   const toggleTheme = () => {
     setDark((current) => {
       const next = !current;
-      window.localStorage.setItem("kelo-landing-theme", next ? "dark" : "light");
+      window.localStorage.setItem("social-network-landing-theme", next ? "dark" : "light");
       return next;
     });
   };
@@ -50,9 +50,9 @@ export default function LandingPage() {
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden"><div className="absolute -left-32 top-24 h-80 w-80 rounded-full bg-[#2563FF]/10 blur-3xl animate-[float_10s_ease-in-out_infinite]" /><div className="absolute right-[-10rem] top-1/3 h-96 w-96 rounded-full bg-[#8B5CFF]/10 blur-3xl animate-[float_12s_ease-in-out_infinite_reverse]" /><div className="absolute left-1/3 bottom-[-10rem] h-80 w-80 rounded-full bg-[#EC4899]/8 blur-3xl animate-[float_14s_ease-in-out_infinite]" /></div>
       <header className={`sticky top-0 z-50 border-b backdrop-blur-xl transition-colors duration-300 ${dark ? "border-white/10 bg-[#09091A]/90" : "border-white/70 bg-white/90 shadow-sm"}`}>
         <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link href="/" aria-label="Kelo Social" className="shrink-0">
+          <Link href="/" aria-label="Social Network" className="shrink-0">
             <span className="inline-flex rounded-2xl p-1 transition-transform duration-200 hover:scale-105">
-              <img src={LOGO} alt="Kelo Social" width={190} height={46} className="h-8 w-auto rounded-xl sm:h-11 sm:rounded-2xl" />
+              <img src={LOGO} alt="Social Network" width={190} height={46} className="h-8 w-auto rounded-xl sm:h-11 sm:rounded-2xl" />
             </span>
           </Link>
           <nav className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-2">
@@ -78,7 +78,7 @@ export default function LandingPage() {
               <span className="hidden sm:inline">{dark ? "Clair" : "Sombre"}</span>
             </button>
             <Link href="/login" className={`hidden rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors sm:inline-flex ${dark ? "text-gray-200 hover:bg-gray-800" : "text-gray-700 hover:bg-gray-100"}`}>{t("auth.login.submit", "Se connecter")}</Link>
-            <Link href="/signup" className="inline-flex shrink-0 items-center rounded-xl bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#8B5CFF] px-2.5 py-2 text-[11px] font-bold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:px-4 sm:text-sm">{t("landing.hero.join", "Rejoindre Kelo Social")}</Link>
+            <Link href="/signup" className="inline-flex shrink-0 items-center rounded-xl bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#8B5CFF] px-2.5 py-2 text-[11px] font-bold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:px-4 sm:text-sm">{t("landing.hero.join", "Rejoindre Social Network")}</Link>
           </nav>
         </div>
       </header>
@@ -94,7 +94,7 @@ export default function LandingPage() {
           <div className="relative z-10 text-center lg:text-left">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#8B5CFF]/20 bg-white/70 px-3 py-1.5 text-xs font-bold text-[#6D5DFB] shadow-sm backdrop-blur dark:bg-white/5">
               <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#2563FF] to-[#EC4899] animate-pulse" />
-              {"Kelo Social · Version Alpha"}
+              {"Social Network · Version Alpha"}
             </div>
 
             <h1 className="max-w-3xl text-4xl font-black leading-[1.02] tracking-[-0.04em] sm:text-6xl lg:text-[4.25rem]">
@@ -108,7 +108,7 @@ export default function LandingPage() {
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
               <Link href="/signup" className="group inline-flex min-h-12 items-center justify-center rounded-2xl bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#8B5CFF] px-6 font-bold text-white shadow-[0_12px_35px_rgba(109,93,251,.25)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(109,93,251,.35)]">
-                {t("landing.hero.join", "Rejoindre Kelo Social")} <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
+                {t("landing.hero.join", "Rejoindre Social Network")} <span className="ml-2 transition-transform group-hover:translate-x-1">→</span>
               </Link>
               <Link href="/login" className={`inline-flex min-h-12 items-center justify-center rounded-2xl border px-6 font-bold backdrop-blur transition-all duration-300 hover:-translate-y-1 ${dark ? "border-white/15 bg-white/5 text-white hover:bg-white/10" : "border-[#D9DCF0] bg-white/80 text-gray-800 hover:bg-white"}`}>
                 {t("landing.hero.existing", "J’ai déjà un compte")}
@@ -122,7 +122,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="relative mx-auto h-[360px] w-full max-w-[560px] sm:h-[430px] lg:h-[460px]" role="img" aria-label="Illustration de l’interface du fil Kelo Social">
+          <div className="relative mx-auto h-[360px] w-full max-w-[560px] sm:h-[430px] lg:h-[460px]" role="img" aria-label="Illustration de l’interface du fil Social Network">
             <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-[#2563FF]/15 via-[#8B5CFF]/15 to-[#EC4899]/15 blur-2xl" />
             <div className={`absolute inset-[3%] overflow-hidden rounded-[2rem] border shadow-2xl ${dark ? "border-white/15 bg-[#101022] shadow-black/30" : "border-white/90 bg-white shadow-[#6D5DFB]/15"}`}>
               <div className={`flex h-11 items-center gap-2 border-b px-4 ${dark ? "border-white/10 bg-white/[0.04]" : "border-[#E8EAF5] bg-[#F8F9FF]"}`}>
@@ -177,7 +177,7 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
-              <div className={`pointer-events-none absolute bottom-4 right-4 rounded-full border px-3 py-1.5 text-xs font-bold shadow-lg backdrop-blur ${dark ? "border-white/15 bg-[#17172B]/90 text-gray-200" : "border-[#E4E6F5] bg-white/95 text-[#51468B]"}`}>Aperçu du fil Kelo Social</div>
+              <div className={`pointer-events-none absolute bottom-4 right-4 rounded-full border px-3 py-1.5 text-xs font-bold shadow-lg backdrop-blur ${dark ? "border-white/15 bg-[#17172B]/90 text-gray-200" : "border-[#E4E6F5] bg-white/95 text-[#51468B]"}`}>Aperçu du fil Social Network</div>
             </div>
           </div>
         </div>
@@ -188,7 +188,7 @@ export default function LandingPage() {
           <div className="flex items-start gap-3">
             <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563FF] to-[#8B5CFF] text-sm font-black text-white">α</span>
             <div>
-              <h2 className={`font-extrabold ${dark ? "text-white" : "text-[#30265F]"}`}>Kelo Social est en version Alpha</h2>
+              <h2 className={`font-extrabold ${dark ? "text-white" : "text-[#30265F]"}`}>Social Network est en version Alpha</h2>
               <p className={`mt-1 text-sm leading-6 ${dark ? "text-gray-300" : "text-gray-700"}`}>La plateforme évolue encore : certaines fonctions et certains affichages peuvent changer. Merci de nous aider à améliorer l’expérience.</p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export default function LandingPage() {
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Très peu", "Personnalisation légère", "Découverte mesurée", "Le fil s’appuie plus discrètement sur vos centres d’intérêt et laisse davantage de place à une diversité de publications.", "from-[#22D3EE] to-[#2563FF]"],
-              ["Moyen", "Personnalisation équilibrée", "Le choix recommandé", "Un équilibre entre les publications de vos abonnements, la découverte et les recommandations personnalisées. C’est le niveau par défaut présenté par Kelo Social.", "from-[#2563FF] to-[#6D5DFB]"],
+              ["Moyen", "Personnalisation équilibrée", "Le choix recommandé", "Un équilibre entre les publications de vos abonnements, la découverte et les recommandations personnalisées. C’est le niveau par défaut présenté par Social Network.", "from-[#2563FF] to-[#6D5DFB]"],
               ["Addictif moyen", "Personnalisation renforcée", "Plus de recommandations", "Le fil accorde davantage de poids aux signaux d’intérêt pour proposer plus de contenus personnalisés. Vous gardez la possibilité de modifier ce choix dans les paramètres.", "from-[#6D5DFB] to-[#EC4899]"],
               ["Addictif", "Personnalisation élevée", "Le niveau le plus intense", "Les recommandations personnalisées occupent une place plus importante dans le fil. Ce réglage ne garantit ni une durée d’utilisation ni un résultat précis.", "from-[#EC4899] to-[#F59E0B]"],
             ].map(([title, duration, label, description, gradient], index) => (
@@ -237,10 +237,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 grid items-end gap-5 lg:grid-cols-[1fr_auto]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#6D5DFB]">{t("landing.why.eyebrow", "Pourquoi Kelo Social ?")}</p>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#6D5DFB]">{t("landing.why.eyebrow", "Pourquoi Social Network ?")}</p>
               <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-tight sm:text-5xl">{t("landing.why.title", "Une expérience sociale qui vous ressemble.")}</h2>
             </div>
-            <p className={`max-w-md text-sm leading-6 lg:text-right ${dark ? "text-gray-400" : "text-gray-600"}`}>{t("landing.why.description", "Kelo Social vous donne les outils pour personnaliser votre expérience sociale et garder davantage de contrôle.")}</p>
+            <p className={`max-w-md text-sm leading-6 lg:text-right ${dark ? "text-gray-400" : "text-gray-600"}`}>{t("landing.why.description", "Social Network vous donne les outils pour personnaliser votre expérience sociale et garder davantage de contrôle.")}</p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-3">
@@ -269,7 +269,7 @@ export default function LandingPage() {
         <div className="absolute -right-24 bottom-0 h-64 w-64 rounded-full bg-[#EC4899]/10 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[.95fr_1.05fr] lg:gap-10">
           <div className="min-w-0">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#6D5DFB]">{t("landing.about.eyebrow", "Kelo Social")}</p>
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#6D5DFB]">{t("landing.about.eyebrow", "Social Network")}</p>
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">{t("landing.about.title", "Un réseau social pensé pour vous.")}</h2>
             <div aria-hidden="true" className={`relative mt-7 overflow-hidden rounded-[1.75rem] border p-4 sm:p-5 ${dark ? "border-white/10 bg-[#111127]" : "border-[#E5E7F7] bg-white"}`}>
               <div className="mb-4 flex items-center gap-2">
@@ -348,9 +348,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section aria-label="Kelo Social et les technologies ouvertes" className={`overflow-hidden border-y py-6 sm:py-7 ${dark ? "border-white/10 bg-white/[0.04]" : "border-[#E8EAF5] bg-white"}`}>
+      <section aria-label="Social Network et les technologies ouvertes" className={`overflow-hidden border-y py-6 sm:py-7 ${dark ? "border-white/10 bg-white/[0.04]" : "border-[#E8EAF5] bg-white"}`}>
         <div className={`flex min-w-max animate-[marquee_22s_linear_infinite] gap-10 text-sm font-extrabold uppercase tracking-[0.16em] sm:text-base ${dark ? "text-gray-200" : "text-[#45416F]"}`}>
-          <span>KELO SOCIAL</span><span>✦</span><span>COMMUNAUTÉ</span><span>✦</span><span>AT PROTOCOL</span><span>✦</span><span>RÉSEAU SOCIAL OUVERT</span><span>✦</span><span>KELO SOCIAL</span><span>✦</span><span>COMMUNAUTÉ</span><span>✦</span><span>AT PROTOCOL</span>
+          <span>SOCIAL NETWORK</span><span>✦</span><span>COMMUNAUTÉ</span><span>✦</span><span>AT PROTOCOL</span><span>✦</span><span>RÉSEAU SOCIAL OUVERT</span><span>✦</span><span>SOCIAL NETWORK</span><span>✦</span><span>COMMUNAUTÉ</span><span>✦</span><span>AT PROTOCOL</span>
         </div>
       </section>
 
@@ -358,10 +358,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#EC4899] p-[1px] shadow-[0_20px_60px_rgba(109,93,251,.2)]">
           <div className={`flex flex-col items-start justify-between gap-6 rounded-[calc(2rem-1px)] px-6 py-8 sm:flex-row sm:items-center sm:px-10 sm:py-10 ${dark ? "bg-[#0C0C1D]" : "bg-white"}`}>
             <div className="max-w-2xl">
-              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8B5CFF]">KELO SOCIAL</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#8B5CFF]">SOCIAL NETWORK</p>
               <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t("landing.hero.title", "Le réseau social qui vous permet de")} <span className="bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#EC4899] bg-clip-text text-transparent">{t("landing.hero.emphasis", "reprendre le contrôle de votre expérience.")}</span></h2>
             </div>
-            <Link href="/signup" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#8B5CFF] px-6 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">{t("landing.hero.join", "Rejoindre Kelo Social")} <span className="ml-2">→</span></Link>
+            <Link href="/signup" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-r from-[#2563FF] via-[#6D5DFB] to-[#8B5CFF] px-6 font-bold text-white shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">{t("landing.hero.join", "Rejoindre Social Network")} <span className="ml-2">→</span></Link>
           </div>
         </div>
       </section>
@@ -369,7 +369,7 @@ export default function LandingPage() {
       <footer className={`border-t transition-colors duration-300 ${dark ? "border-gray-800" : "border-gray-200"}`}>
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-8 sm:py-10">
           <div>
-            <img src={LOGO} alt="Kelo Social" width={150} height={36} className="h-9 w-auto rounded-xl" loading="lazy" />
+            <img src={LOGO} alt="Social Network" width={150} height={36} className="h-9 w-auto rounded-xl" loading="lazy" />
             <p className={`mt-2 text-sm ${dark ? "text-gray-300" : "text-gray-700"}`}>{t("landing.footer.tagline", "Un réseau social ouvert, coloré et construit autour d’AT Protocol.")}</p>
           </div>
           <nav className={`flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold ${dark ? "text-gray-300" : "text-gray-700"}`}>
@@ -380,7 +380,7 @@ export default function LandingPage() {
             <Link href="/community-rules">{t("landing.footer.rules", "Règles et modération")}</Link>
           </nav>
           <div className={`flex flex-wrap justify-between gap-2 border-t pt-4 text-sm font-medium ${dark ? "border-gray-800 text-gray-300" : "border-gray-200 text-gray-700"}`}>
-            <span>© 2026 Kelo Social</span><span>{locale} · {"Version Alpha"}</span>
+            <span>© 2026 Social Network</span><span>{locale} · {"Version Alpha"}</span>
           </div>
         </div>
       </footer>
