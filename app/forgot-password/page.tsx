@@ -26,8 +26,8 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
 
-    if (!identifier.trim() && !email.trim()) {
-      setError("Saisissez votre handle ou votre adresse e-mail.");
+    if (!email.trim()) {
+      setError("Saisissez l’adresse e-mail associée au compte.");
       setLoading(false);
       return;
     }
@@ -102,7 +102,7 @@ export default function ForgotPasswordPage() {
       {step === "request" && (
         <form onSubmit={requestReset} className="flex flex-col gap-5">
           <Input
-            label="Identifiant / Handle (facultatif)"
+            label="Handle ou DID (facultatif si un PDS par défaut est configuré)"
             type="text"
             autoComplete="username"
             value={identifier}
@@ -111,12 +111,13 @@ export default function ForgotPasswordPage() {
           />
 
           <div className="text-center text-xs font-semibold uppercase tracking-wide text-kelo-muted">
-            ou
+            et
           </div>
 
           <Input
             label="Adresse e-mail associée au compte"
             type="email"
+            required
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -125,10 +126,10 @@ export default function ForgotPasswordPage() {
 
           <div className="rounded-2xl bg-kelo-background p-4 text-xs text-kelo-muted">
             <p>
-              Sur le PDS Kelo, un handle seul suffit : Kelo Social retrouve l’adresse associée côté serveur sans l’afficher.
+              Indiquez l’adresse e-mail associée au compte. Ajoutez le handle ou le DID si le compte est hébergé sur un PDS externe.
             </p>
             <p className="mt-2">
-              Une adresse e-mail seule permet également de demander un code pour un compte Kelo. Pour un PDS externe, saisissez le handle et l’e-mail afin que Kelo Social sache quel serveur contacter.
+              Cette édition ne consulte pas les données privées d’un PDS et ne récupère pas l’adresse e-mail à votre place.
             </p>
           </div>
 
