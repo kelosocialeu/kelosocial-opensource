@@ -19,7 +19,6 @@ const PUBLIC_ROUTES = [
   "/signup",
   "/register",
   "/forgot-password",
-  "/kelo-id/callback",
 ];
 
 function matchesRoute(pathname: string, route: string): boolean {
