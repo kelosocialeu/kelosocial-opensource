@@ -161,7 +161,7 @@ export default function NotificationsPage() {
 
           {loading && visibleItems.length === 0 && (
             <div className="flex justify-center rounded-3xl border border-kelo-border bg-white py-14">
-              <img src="https://kelosocial.sirv.com/logo.png" alt="Chargement" className="h-10 w-10 animate-spin object-contain" />
+              <img src="/brand-placeholder.svg" alt="Chargement" className="h-10 w-10 animate-spin object-contain" />
             </div>
           )}
 
