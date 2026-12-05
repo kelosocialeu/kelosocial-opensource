@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { finishKeloPdsSignup } from "@/lib/atproto/oauth-signup";
+import { finishPdsSignup } from "@/lib/atproto/oauth-signup";
 
 export default function OAuthSignupCallbackPage() {
   const router = useRouter();
@@ -15,11 +15,11 @@ export default function OAuthSignupCallbackPage() {
 
     (async () => {
       try {
-        const result = await finishKeloPdsSignup();
+        const result = await finishPdsSignup();
 
         if (cancelled) return;
 
-        console.log("Kelo OAuth callback result:", result);
+        console.log("OAuth callback result:", result);
 
         if (!result?.session) {
           setMessage(
@@ -28,8 +28,8 @@ export default function OAuthSignupCallbackPage() {
           return;
         }
 
-        const returnTo = sessionStorage.getItem("kelo-oauth-return") || "/login";
-        sessionStorage.removeItem("kelo-oauth-return");
+        const returnTo = sessionStorage.getItem("social-network-oauth-return") || "/login";
+        sessionStorage.removeItem("social-network-oauth-return");
 
         if (returnTo.startsWith("/api/mcp/oauth/authorize")) {
           const response = await fetch("/api/mcp/oauth", {
@@ -50,15 +50,15 @@ export default function OAuthSignupCallbackPage() {
 
         setMessage(
           returnTo.startsWith("/api/mcp/oauth/authorize")
-            ? "Compte Kelo Social créé avec succès. Retour vers l’autorisation OAuth…"
-            : "Compte Kelo Social créé avec succès. Redirection vers la connexion…",
+            ? "Compte créé avec succès. Retour vers l’autorisation OAuth…"
+            : "Compte créé avec succès. Redirection vers la connexion…",
         );
 
         window.setTimeout(() => {
           router.replace(returnTo);
         }, 800);
       } catch (error) {
-        console.error("Kelo OAuth signup callback failed:", error);
+        console.error("OAuth signup callback failed:", error);
 
         if (!cancelled) {
           const errorMessage =
@@ -86,7 +86,7 @@ export default function OAuthSignupCallbackPage() {
         </div>
 
         <h1 className="text-2xl font-extrabold text-kelo-text">
-          Kelo Social
+          Social Network
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-kelo-muted">
