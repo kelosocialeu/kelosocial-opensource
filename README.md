@@ -25,6 +25,6 @@ npm ci
 npm run dev
 ```
 
-Configurez les variables d'environnement nécessaires à votre propre instance avant le déploiement. N'ajoutez jamais de secrets au dépôt.
+Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Les flux de certifications et du Journal sont désactivés tant que leurs paramètres publics ne sont pas fournis. Les routes d'administration et d'écriture interne ne sont pas incluses. N'ajoutez jamais de secrets au dépôt.
 
 Vérifiez les routes, les dépendances, les conditions d'utilisation des services externes et la sécurité avant toute mise en production. Respectez la licence du dépôt ainsi que les droits applicables aux marques et ressources tierces.
