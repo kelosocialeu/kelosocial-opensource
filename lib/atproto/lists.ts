@@ -1,5 +1,4 @@
 import { getReadAgent } from "@/lib/atproto/read-agent";
-import { getIdentityVerification } from "@/lib/atproto/identity-verifications";
 import {
   getStoredSession,
   resumeAgentSession,
@@ -69,16 +68,6 @@ async function getWriteAgent() {
 
   if (!session) {
     throw new Error("Vous devez être connecté.");
-  }
-
-  const verification = await getIdentityVerification(
-    session.did
-  );
-
-  if (!verification) {
-    throw new Error(
-      "Vous devez être vérifié pour créer ou modifier des listes."
-    );
   }
 
   return {
