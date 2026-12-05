@@ -412,7 +412,7 @@ function ReelVideo({
 
   const shareToPlatform = async (name: string) => {
     const url = `${window.location.origin}/post?uri=${encodeURIComponent(post.uri)}`;
-    const text = post.record?.text || "Découvrez ce Réel sur Kelo Social";
+    const text = post.record?.text || "Découvrez ce Réel sur Social Network";
     const encodedUrl = encodeURIComponent(url);
     const encodedText = encodeURIComponent(text);
     const fullText = encodeURIComponent(text + " " + url);
