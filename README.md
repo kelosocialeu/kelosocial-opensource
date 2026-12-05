@@ -5,8 +5,8 @@ Base de code d'un réseau social décentralisé construit autour d'AT Protocol. 
 ## Personnalisation obligatoire
 
 - Le design, les couleurs, les textes et l'architecture visuelle peuvent être entièrement modifiés.
-- **Le logo Kelo Social doit obligatoirement être remplacé avant toute mise en ligne ou redistribution.**
-- Le nom, les logos, les marques et les éléments d'identité de Kelo Social ne doivent pas être repris pour présenter un projet dérivé.
+- **Le logo neutre fourni (`public/brand-placeholder.svg`) doit obligatoirement être remplacé par votre propre logo avant toute mise en ligne ou redistribution.**
+- Ne réutilisez pas le logo, les marques ni les éléments d'identité de Kelo Social pour présenter un projet dérivé.
 - Chaque projet dérivé doit avoir son propre nom, son propre logo et sa propre identité visuelle.
 - Ne laissez pas entendre que votre projet est officiel, exploité ou soutenu par Kelo Social.
 
