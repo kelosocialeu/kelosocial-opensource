@@ -274,7 +274,7 @@ export default function FeedPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-kelo-background">
         <div className="h-14 w-14 animate-spin">
-          <img src="https://kelosocial.sirv.com/logo.png" alt={t("common.loading", "Chargement")} className="h-full w-full object-contain" />
+          <img src="/brand-placeholder.svg" alt={t("common.loading", "Chargement")} className="h-full w-full object-contain" />
         </div>
       </div>
     );
@@ -371,7 +371,7 @@ export default function FeedPage() {
             {!isSearching && loading && (
               <div className="flex justify-center py-10">
                 <div className="h-12 w-12 animate-spin">
-                  <img src="https://kelosocial.sirv.com/logo.png" alt={t("common.loading", "Chargement")} className="h-full w-full object-contain" />
+                  <img src="/brand-placeholder.svg" alt={t("common.loading", "Chargement")} className="h-full w-full object-contain" />
                 </div>
               </div>
             )}
