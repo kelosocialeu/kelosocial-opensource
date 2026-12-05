@@ -1,12 +1,12 @@
 import { AtpAgent } from "@atproto/api";
 
 export const CERTIFICATION_SUPPRESSION_COLLECTION =
-  "eu.kelosocial.certification.suppression";
+  process.env.PUBLIC_CERTIFICATION_SUPPRESSION_COLLECTION?.trim() || "app.example.certification.suppression";
 
 export const CERTIFICATION_POLICY_REPO_HANDLE =
-  process.env.KELO_ADMIN_ATPROTO_IDENTIFIER?.trim() || "kelosocial.eu";
+  process.env.PUBLIC_CERTIFICATION_REPO_DID?.trim() || "";
 
-export const CERTIFICATION_POLICY_PDS_URL = "https://pds.kelosocial.eu";
+export const CERTIFICATION_POLICY_PDS_URL = process.env.PUBLIC_CERTIFICATION_PDS_URL?.trim() || "";
 
 export interface CertificationSuppressionRecord {
   subjectDid: string;
@@ -69,7 +69,7 @@ function createPolicyAgent() {
 }
 
 async function fetchFullSuppressionList(): Promise<CertificationSuppressionRecord[]> {
-  const agent = createPolicyAgent();
+  if (!CERTIFICATION_POLICY_PDS_URL || !CERTIFICATION_POLICY_REPO_HANDLE) return [];\n  const agent = createPolicyAgent();
   const records: CertificationSuppressionRecord[] = [];
   let cursor: string | undefined;
 
