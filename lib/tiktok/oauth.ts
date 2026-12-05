@@ -2,11 +2,11 @@ import "server-only";
 
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
-// OAuth Web Login Kit must always return to the production HTTPS callback.
-// Never let a stale Render value (for example localhost) redirect real users off-site.
-export const TIKTOK_REDIRECT_URI = "https://kelosocial.eu/api/auth/tiktok/callback";
-export const TIKTOK_SESSION_COOKIE = "kelo_tiktok_demo";
-export const TIKTOK_STATE_COOKIE = "kelo_tiktok_oauth_state";
+// Configure APP_BASE_URL to the public HTTPS origin of this instance.
+const APP_BASE_URL = (process.env.APP_BASE_URL?.trim() || "https://example.com").replace(/\/$/, "");
+export const TIKTOK_REDIRECT_URI = `${APP_BASE_URL}/api/auth/tiktok/callback`;
+export const TIKTOK_SESSION_COOKIE = "social_network_tiktok_session";
+export const TIKTOK_STATE_COOKIE = "social_network_tiktok_oauth_state";
 
 export function getTikTokConfig() {
   const clientKey = process.env.TIKTOK_CLIENT_KEY?.trim();
