@@ -1,5 +1,4 @@
 import { createAtpAgent } from "@/lib/atproto/client";
-import { getOrStartKeloTrial } from "@/lib/atproto/kelo-trial";
 import {
   AtprotoDiscoveryError,
   discoverAccount,
@@ -60,14 +59,6 @@ function clearCachedAgent() {
 function saveSession(session: AtpSession) {
   sessionStorage.set(session);
   clearCachedAgent();
-}
-
-async function ensureKeloTrial(agent: ReturnType<typeof createAtpAgent>, did: string) {
-  try {
-    await getOrStartKeloTrial(agent, did);
-  } catch (error) {
-    console.warn("Impossible d'initialiser la période d'essai Kelo Social :", error);
-  }
 }
 
 function normalizePdsUrl(value: string) {
@@ -223,38 +214,9 @@ export async function login(credentials: LoginCredentials): Promise<AtpSession> 
   sessionStorage.set(session);
   cachedAgent = agent;
   cachedSessionKey = getSessionKey(session);
-  await ensureKeloTrial(agent, session.did);
   return session;
 }
 
-export async function loginWithKeloIdSession(session: AtpSession): Promise<AtpSession> {
-  if (!session?.accessJwt || !session?.refreshJwt || !session?.handle || !session?.did || !session?.pdsUrl) throw new AuthError("Session Kelo ID incomplète.");
-  saveSession(session);
-  try {
-    const agent = await resumeAgentSession(session);
-    await ensureKeloTrial(agent, session.did);
-    const current = getStoredSession();
-    if (!current) throw new AuthError("La session Kelo ID n’a pas pu être enregistrée.");
-    if (current.did !== session.did) throw new AuthError("La session Kelo ID ne correspond pas au compte confirmé.");
-    // Le suivi ne transmet que le DID, le handle et la méthode. Aucun jeton
-    // de session ou secret Kelo ID n'est envoyé à l'API de statistiques.
-    try {
-      await fetch("/api/login-activity", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session: current, method: "qr-kelo-id" }),
-        cache: "no-store",
-        keepalive: true,
-      });
-    } catch (trackingError) {
-      console.warn("Suivi de connexion Kelo ID indisponible :", trackingError);
-    }
-    return current;
-  } catch (error) {
-    if (error instanceof AuthError) throw error;
-    throw new AuthError("La session transmise par Kelo ID ne peut pas être validée. Scannez un nouveau QR.");
-  }
-}
 
 export function logout() { clearCachedAgent(); sessionStorage.clear(); }
 export function getStoredSession() { return sessionStorage.get(); }
@@ -285,7 +247,6 @@ export async function restoreStoredSession() {
   if (!stored) return null;
   try {
     const agent = await resumeAgentSession(stored);
-    await ensureKeloTrial(agent, stored.did);
     return getStoredSession() || stored;
   } catch {
     return getStoredSession();
