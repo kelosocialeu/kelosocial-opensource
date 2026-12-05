@@ -39,7 +39,7 @@ export default function SettingsPage(){
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="settings-header-icon"><Settings2 className="h-4 w-4"/></span>
-              <span className="text-xs font-bold uppercase tracking-[.14em] text-kelo-muted">Kelo Social</span>
+              <span className="text-xs font-bold uppercase tracking-[.14em] text-kelo-muted">Social Network</span>
             </div>
             <h1>{t("settings.title","Paramètres")}</h1>
             {handle&&<p>@{handle}</p>}
