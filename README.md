@@ -18,8 +18,10 @@ Cette édition ne comprend pas :
 
 - les interfaces et API d'administration internes ;
 - les outils privés de l'équipe d'origine ;
-- Kelo ID (connexion, QR codes, API, vérification et synchronisations) ;
-- le système d'administration de la plateforme.
+- Kelo ID (connexion, QR codes, API et synchronisations) ;
+- tout système de vérification d'identité ou de certification de compte : aucun contrôle d'identité, demande de vérification, badge de certification ou service de certificateur n'est fourni.
+
+L'authentification AT Protocol reste nécessaire pour se connecter à son propre compte. Elle ne constitue pas une vérification d'identité par la plateforme.
 
 Les développeurs doivent configurer leurs propres domaines, services, clés et comptes AT Protocol. Ne réutilisez jamais les secrets ou les accès d'une autre installation.
 
@@ -32,6 +34,6 @@ npm ci
 npm run dev
 ```
 
-Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Les flux de certifications et du Journal sont désactivés tant que leurs paramètres publics ne sont pas fournis. Les routes d'administration et d'écriture interne ne sont pas incluses. N'ajoutez jamais de secrets au dépôt.
+Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Le flux public du Journal est désactivé tant que ses paramètres ne sont pas fournis. Les routes d'administration, de vérification et de certification ne sont pas incluses. N'ajoutez jamais de secrets au dépôt.
 
 Avant toute mise en production, vérifiez les routes, les dépendances, les conditions d'utilisation des services externes et la sécurité. Respectez la licence du dépôt ainsi que les droits applicables aux marques et aux ressources tierces.
