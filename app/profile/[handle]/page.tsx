@@ -482,7 +482,7 @@ export default function ProfilePage() {
       {loadingPosts && (
         <div className="flex justify-center py-10">
           <img
-            src="https://kelosocial.sirv.com/logo.png"
+            src="/brand-placeholder.svg"
             alt="Chargement"
             className="h-10 w-10 animate-spin object-contain"
           />
@@ -678,7 +678,7 @@ export default function ProfilePage() {
             {loadingActorFeeds && (
               <div className="flex justify-center py-10">
                 <img
-                  src="https://kelosocial.sirv.com/logo.png"
+                  src="/brand-placeholder.svg"
                   alt="Chargement"
                   className="h-10 w-10 animate-spin object-contain"
                 />
