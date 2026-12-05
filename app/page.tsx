@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuthContext } from "@/components/providers/AuthProvider";
 import { useTranslation } from "@/components/providers/TranslationProvider";
 
-const LOGO = "https://kelosocial.sirv.com/logo.png";
+const LOGO = "/brand-placeholder.svg";
 
 export default function LandingPage() {
   const router = useRouter();
