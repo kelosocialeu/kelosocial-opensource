@@ -51,7 +51,11 @@ export async function POST(request: Request) {
       process.env.DEFAULT_PDS_URL || process.env.ATPROTO_PDS_URL || ""
     );
 
-    if (!pdsUrl && !identifier) {\n      return NextResponse.json({ error: "Configurez DEFAULT_PDS_URL ou indiquez votre identifiant AT Protocol." }, { status: 400 });\n    }\n\n    if (identifier) {
+    if (!pdsUrl && !identifier) {
+      return NextResponse.json({ error: "Configurez DEFAULT_PDS_URL ou indiquez votre identifiant AT Protocol." }, { status: 400 });
+    }
+
+    if (identifier) {
       const normalizedIdentifier = identifier.trim().replace(/^@/, "");
       if (normalizedIdentifier.startsWith("did:web:")) {
         await assertPublicHostname(decodeURIComponent(normalizedIdentifier.slice("did:web:".length).split(":")[0]));
