@@ -69,7 +69,8 @@ function createPolicyAgent() {
 }
 
 async function fetchFullSuppressionList(): Promise<CertificationSuppressionRecord[]> {
-  if (!CERTIFICATION_POLICY_PDS_URL || !CERTIFICATION_POLICY_REPO_HANDLE) return [];\n  const agent = createPolicyAgent();
+  if (!CERTIFICATION_POLICY_PDS_URL || !CERTIFICATION_POLICY_REPO_HANDLE) return [];
+  const agent = createPolicyAgent();
   const records: CertificationSuppressionRecord[] = [];
   let cursor: string | undefined;
 
