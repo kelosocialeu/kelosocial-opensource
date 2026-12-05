@@ -173,7 +173,9 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
       variables?: Record<string, string | number>
     ) => {
       const value = dictionary[key] || fallbackDictionary[key] || fallback || key;
-      return interpolate(value, variables);
+      const translated = interpolate(value, variables);
+      const appName = process.env.NEXT_PUBLIC_APP_NAME?.trim() || "Social Network";
+      return translated.replace(/Kelo Social/gi, appName).replace(/Kelo ID/gi, "service externe de vérification");
     },
     [dictionary, fallbackDictionary]
   );
