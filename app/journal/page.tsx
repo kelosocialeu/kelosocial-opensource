@@ -92,7 +92,7 @@ export default function JournalPage() {
               <Newspaper className="h-6 w-6 text-kelo-primary" />
               <div>
                 <h1 className="text-xl font-extrabold text-kelo-text sm:text-2xl">Journal</h1>
-                <p className="text-xs text-kelo-muted sm:text-sm">L'actualité publiée par les médias sélectionnés par Kelo Social.</p>
+                <p className="text-xs text-kelo-muted sm:text-sm">L'actualité publiée par les médias configurés par l’exploitant.</p>
               </div>
             </div>
             <button type="button" onClick={() => void loadJournal()} disabled={loading} className="rounded-full p-2.5 hover:bg-kelo-background disabled:opacity-50" aria-label="Actualiser le Journal">
@@ -136,7 +136,7 @@ export default function JournalPage() {
             <div className="max-w-md">
               <Newspaper className="mx-auto h-10 w-10 text-kelo-muted" />
               <h2 className="mt-4 text-lg font-bold">Le Journal se prépare</h2>
-              <p className="mt-2 text-sm leading-relaxed text-kelo-muted">Les médias ajoutés par l'équipe Kelo Social apparaîtront ici avec leurs publications.</p>
+              <p className="mt-2 text-sm leading-relaxed text-kelo-muted">Les médias ajoutés par l’exploitant apparaîtront ici avec leurs publications.</p>
             </div>
           </div>
         ) : visiblePosts.length === 0 ? (
