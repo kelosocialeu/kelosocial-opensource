@@ -2,8 +2,8 @@ import { AtpAgent } from "@atproto/api";
 
 export const CERTIFICATION_COLLECTION = process.env.PUBLIC_CERTIFICATION_COLLECTION?.trim() || "eu.example.certification";
 export const CERTIFICATION_REPO_DID = process.env.PUBLIC_CERTIFICATION_REPO_DID?.trim() || "";
-export const CERTIFICATION_ADMIN_DID = process.env.PUBLIC_CERTIFICATION_ADMIN_DID?.trim() || "";
-export const CERTIFICATION_ADMIN_HANDLE = process.env.PUBLIC_CERTIFICATION_ADMIN_HANDLE?.trim() || "";
+export const CERTIFICATION_ISSUER_DID = process.env.PUBLIC_CERTIFICATION_ISSUER_DID?.trim() || "";
+export const CERTIFICATION_ISSUER_HANDLE = process.env.PUBLIC_CERTIFICATION_ISSUER_HANDLE?.trim() || "";
 export const CERTIFICATION_PDS_URL = process.env.PUBLIC_CERTIFICATION_PDS_URL?.trim() || "";
 
 export type CertificationStatus = "certified" | "trusted-verifier";
@@ -63,11 +63,11 @@ function parseCertificationRecord(value: unknown): CertificationRecord | null {
     issuerDid:
       typeof record.issuerDid === "string" && record.issuerDid.trim()
         ? record.issuerDid.trim()
-        : CERTIFICATION_ADMIN_DID || undefined,
+        : CERTIFICATION_ISSUER_DID || undefined,
     issuerHandle:
       typeof record.issuerHandle === "string" && record.issuerHandle.trim()
         ? normalizeHandle(record.issuerHandle)
-        : normalizeHandle(CERTIFICATION_ADMIN_HANDLE),
+        : normalizeHandle(CERTIFICATION_ISSUER_HANDLE),
   };
 }
 
@@ -220,12 +220,12 @@ export function canRevokeCertification(
   if (!certification) return false;
   const normalizedRequesterDid = normalizeDid(requesterDid);
   if (!normalizedRequesterDid) return false;
-  if (CERTIFICATION_ADMIN_DID && normalizedRequesterDid === normalizeDid(CERTIFICATION_ADMIN_DID)) return true;
+  if (CERTIFICATION_ISSUER_DID && normalizedRequesterDid === normalizeDid(CERTIFICATION_ISSUER_DID)) return true;
   return !!certification.issuerDid && normalizedRequesterDid === normalizeDid(certification.issuerDid);
 }
 
 export function canManageTrustedVerifiers(requesterDid: string): boolean {
-  return !!CERTIFICATION_ADMIN_DID && normalizeDid(requesterDid) === normalizeDid(CERTIFICATION_ADMIN_DID);
+  return !!CERTIFICATION_ISSUER_DID && normalizeDid(requesterDid) === normalizeDid(CERTIFICATION_ISSUER_DID);
 }
 
 export function clearCertificationCache(subjectDid?: string): void {
