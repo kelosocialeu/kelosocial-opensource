@@ -24,7 +24,7 @@ export default function AuthLayout({
           <p className="max-w-md text-xl leading-9 text-white/95">{tagline}</p>
           <div className="mt-10 max-w-md">
             <p className="text-lg leading-8 text-white/85">
-              Bienvenue sur <strong>Kelo Social</strong>, le réseau social européen basé sur l&apos;AT Protocol.
+              Bienvenue sur <strong>Social Network</strong>, une plateforme sociale basée sur AT Protocol.
               <br /><br />
               Retrouvez votre communauté, publiez librement et profitez d&apos;une plateforme moderne, fédérée et pensée pour la confiance.
             </p>
