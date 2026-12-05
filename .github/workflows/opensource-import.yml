@@ -21,24 +21,20 @@ jobs:
       - name: Copier et nettoyer le code public
         shell: bash
         run: |
-          set -euo pipefail
+          set -euxo pipefail
+          trap 'code=$?; echo "IMPORT_FAILED=$code"; git status --short; exit "$code"' ERR
+
           git clone --depth 1 --branch main https://github.com/kelosocialeu/kelo-social.git /tmp/kelo-source
-          mkdir -p /tmp/keep
-          cp LICENSE /tmp/keep/LICENSE 2>/dev/null || true
-          cp .github/workflows/opensource-import.yml /tmp/keep/opensource-import.yml
 
-          rsync -a --exclude='.git' /tmp/kelo-source/ ./
+          # Copier les sources sans toucher au dépôt Git de destination.
+          tar -C /tmp/kelo-source --exclude=.git -cf - . | tar -C . -xf -
 
-          mkdir -p .github/workflows
-          cp /tmp/keep/opensource-import.yml .github/workflows/opensource-import.yml
-          if [ -f /tmp/keep/LICENSE ]; then cp /tmp/keep/LICENSE LICENSE; fi
-
-          # Retrait de toutes les interfaces et API d'administration internes.
+          # Retirer les éléments internes d'administration.
           rm -rf app/admin app/api/admin components/admin
           rm -f hooks/useAdminRole.ts hooks/useIsAdmin.ts
           rm -f lib/atproto/admin-follows.ts lib/atproto/moderation.ts
 
-          # Retrait des routes, composants et services propres à Kelo ID.
+          # Retirer l'ensemble des routes et composants Kelo ID connus.
           rm -rf app/api/kelo-id app/kelo-id lib/kelo-id
           rm -rf app/api/kelo/identity-verifications
           rm -f components/auth/KeloIdCallbackClient.tsx
@@ -47,68 +43,62 @@ jobs:
           rm -f lib/server/kelo-id-challenges.ts
           rm -f lib/server/kelo-id-verification.ts
           rm -f lib/atproto/identity-verifications.ts
-
-          # Le fichier d'environnement source peut contenir des paramètres privés :
-          # il n'est pas publié tel quel.
           rm -f .env.example
 
-          # Marquer les fichiers restants qui référencent encore Kelo ID pour audit.
+          # Signaler les références restantes pour audit avant validation finale.
           python3 - <<'PY'
           from pathlib import Path
           import re
           pattern = re.compile(r'kelo[\s_-]?id|keloid|identity-verifications', re.I)
-          excluded = {'.git', 'node_modules', '.next', '.github'}
+          ignored = {'.git', 'node_modules', '.next', '.github'}
           hits = []
-          for p in Path('.').rglob('*'):
-              if not p.is_file() or any(part in excluded for part in p.parts):
+          for path in Path('.').rglob('*'):
+              if not path.is_file() or any(part in ignored for part in path.parts):
                   continue
-              if p.suffix.lower() not in {'.ts','.tsx','.js','.jsx','.json','.css','.md','.mjs','.yaml','.yml'}:
+              if path.suffix.lower() not in {'.ts','.tsx','.js','.jsx','.json','.css','.md','.mjs','.yaml','.yml'}:
                   continue
               try:
-                  content = p.read_text(encoding='utf-8')
+                  lines = path.read_text(encoding='utf-8').splitlines()
               except Exception:
                   continue
-              for n, line in enumerate(content.splitlines(), 1):
+              for number, line in enumerate(lines, 1):
                   if pattern.search(line):
-                      hits.append(f'{p}:{n}: {line.strip()[:220]}')
-          if hits:
-              Path('KELO-ID-REVIEW.txt').write_text(
-                  'Références restantes à retirer avant publication stable :\\n\\n' +
-                  '\\n'.join(hits) + '\\n',
-                  encoding='utf-8'
-              )
-          else:
-              Path('KELO-ID-REVIEW.txt').write_text(
-                  'Aucune référence textuelle à Kelo ID détectée dans les fichiers analysés.\\n',
-                  encoding='utf-8'
-              )
+                      hits.append(f'{path}:{number}: {line.strip()[:220]}')
+          report = ('Références restantes à examiner :\n\n' + '\n'.join(hits) + '\n') if hits else 'Aucune référence textuelle détectée.\n'
+          Path('KELO-ID-REVIEW.txt').write_text(report, encoding='utf-8')
           PY
 
-          # Identité technique indépendante du dépôt d'origine.
-          node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.name='social-network-opensource'; p.private=false; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n')"
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          # Nom de paquet neutre, sans modifier les dépendances.
+          node <<'NODE'
+          const fs = require('fs');
+          const p = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          p.name = 'social-network-opensource';
+          p.private = false;
+          fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');
+          const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+          lock.name = p.name;
+          if (lock.packages && lock.packages['']) lock.packages[''].name = p.name;
+          fs.writeFileSync('package-lock.json', JSON.stringify(lock, null, 2) + '\n');
+          NODE
 
           cat > README.md <<'EOF'
           # Social Network — Open Source
 
-          Cette base de code reprend les fonctionnalités publiques d'une plateforme sociale décentralisée construite autour d'AT Protocol. Les outils d'administration privés et les intégrations Kelo ID ont été retirés de cette édition.
+          Base de code d'un réseau social décentralisé construit autour d'AT Protocol. Cette édition est destinée aux développeurs qui souhaitent créer leur propre plateforme à partir de cette base.
 
           ## Personnalisation obligatoire
 
-          - Le design, les couleurs, les textes et l'architecture visuelle peuvent être modifiés librement.
-          - **Le logo Kelo Social doit obligatoirement être remplacé avant toute mise en ligne ou redistribution de cette base.**
-          - Le nom, les logos, les marques et les éléments d'identité de Kelo Social ne doivent pas être utilisés pour présenter un projet dérivé.
-          - Un projet dérivé doit adopter son propre nom, son propre logo et sa propre identité visuelle.
+          - Le design, les couleurs, les textes et l'architecture visuelle peuvent être entièrement modifiés.
+          - **Le logo Kelo Social doit obligatoirement être remplacé avant toute mise en ligne ou redistribution.**
+          - Le nom, les logos, les marques et les éléments d'identité de Kelo Social ne doivent pas être repris pour présenter un projet dérivé.
+          - Chaque projet dérivé doit avoir son propre nom, son propre logo et sa propre identité visuelle.
           - Ne laissez pas entendre que votre projet est officiel, exploité ou soutenu par Kelo Social.
 
-          ## Périmètre de cette édition
+          ## Éléments exclus
 
-          Cette édition ne fournit pas :
-          - le tableau de bord ni les API d'administration internes ;
-          - les outils de modération réservés à l'équipe d'origine ;
-          - Kelo ID, sa connexion, ses QR codes, ses API, ses mécanismes de vérification ou ses synchronisations.
+          Cette édition ne comprend pas les interfaces et API d'administration internes, les outils privés de l'équipe d'origine, ni Kelo ID (connexion, QR codes, API, vérification et synchronisations).
 
-          Les développeurs doivent configurer leurs propres services, domaines, clés et comptes AT Protocol. Ne réutilisez jamais les secrets ou les accès d'une autre installation.
+          Les développeurs doivent configurer leurs propres domaines, services, clés et comptes AT Protocol. Ne réutilisez jamais les secrets ou les accès d'une autre installation.
 
           ## Installation
 
@@ -121,11 +111,7 @@ jobs:
 
           Configurez les variables d'environnement nécessaires à votre propre instance avant le déploiement. N'ajoutez jamais de secrets au dépôt.
 
-          ## Avertissement
-
-          Ce dépôt est une base technique destinée à être adaptée. Son fonctionnement dépend des services externes que chaque développeur choisit de configurer. Vérifiez les routes, les dépendances, les conditions d'utilisation des services et la sécurité avant toute mise en production.
-
-          Toute utilisation de cette base doit respecter la licence présente dans le fichier `LICENSE` ainsi que les droits applicables aux marques et ressources tierces.
+          Vérifiez les routes, les dépendances, les conditions d'utilisation des services externes et la sécurité avant toute mise en production. Respectez la licence du dépôt ainsi que les droits applicables aux marques et ressources tierces.
           EOF
 
           git add -A
