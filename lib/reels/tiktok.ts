@@ -42,8 +42,8 @@ function isTikTokCreatorActive(creator: Pick<TikTokCreatorRecord, "status">) {
   return creator.status === "selected" || creator.status === "approved";
 }
 
-let adminAgent: AtpAgent | null = null;
-let adminAgentPromise: Promise<AtpAgent> | null = null;
+let repositoryAgent: AtpAgent | null = null;
+let repositoryAgentPromise: Promise<AtpAgent> | null = null;
 
 function tiktokRepoDid() {
   return process.env.TIKTOK_REPO_DID?.trim() || "";
@@ -53,23 +53,23 @@ async function getTikTokRepoAgent() {
   // Keep one authenticated agent per process. Calling getSession() before every
   // repository operation causes needless PDS requests; concurrent list calls
   // can otherwise trigger repeated logins and HTTP 429 RateLimitExceeded.
-  if (adminAgent) return adminAgent;
-  if (!adminAgentPromise) {
-    adminAgentPromise = (async () => {
+  if (repositoryAgent) return repositoryAgent;
+  if (!repositoryAgentPromise) {
+    repositoryAgentPromise = (async () => {
       const service = process.env.TIKTOK_REPO_PDS_URL?.trim() || "";
       const identifier = tiktokRepoDid();
       const password = process.env.TIKTOK_REPO_APP_PASSWORD?.trim();
       if (!service || !identifier || !password) throw new Error("Configurez TIKTOK_REPO_PDS_URL, TIKTOK_REPO_DID et TIKTOK_REPO_APP_PASSWORD pour activer le dépôt TikTok.");
       const agent = new AtpAgent({ service });
       await agent.login({ identifier, password });
-      adminAgent = agent;
+      repositoryAgent = agent;
       return agent;
     })();
   }
   try {
-    return await adminAgentPromise;
+    return await repositoryAgentPromise;
   } finally {
-    adminAgentPromise = null;
+    repositoryAgentPromise = null;
   }
 }
 
@@ -287,45 +287,6 @@ export async function isAuthorizedTikTokCreatorHandle(input: string) {
   return records.some((item) => item.value.handle.toLowerCase() === handle);
 }
 
-export async function listTikTokAdminData() {
-  const [videos, creators, blocks] = await Promise.all([
-    listCollection<TikTokVideoRecord>(TIKTOK_VIDEO_COLLECTION),
-    listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION),
-    listCollection<{ handle: string; createdAt: string }>(TIKTOK_BLOCK_COLLECTION),
-  ]);
-  return { videos: videos.map((x) => ({ ...x.value, rkey: x.uri.split("/").pop() })), creators: creators.map((x) => ({ ...x.value, rkey: x.uri.split("/").pop() })), blocks: blocks.map((x) => ({ ...x.value, rkey: x.uri.split("/").pop() })) };
-}
-
-export async function addTikTokVideo(input: unknown, source: "curated" | "community", addedBy?: string) {
-  if (source !== "curated") throw new Error("Les vidéos TikTok doivent être sélectionnées par the moderation team of this instance.");
-  const metadata = await fetchTikTokOEmbed(input);
-  const handle = metadata.authorUrl.match(/@([^/?]+)/)?.[1]?.toLowerCase() || "";
-  const blocked = (await listCollection<{ handle: string }>(TIKTOK_BLOCK_COLLECTION)).some((x) => String(x.value.handle).toLowerCase() === handle);
-  if (blocked) throw new Error("Ce créateur est bloqué et ses vidéos ne peuvent pas apparaître dans les Réels.");
-  if (source === "curated") {
-    const selected = (await listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION)).some((x) => String(x.value.handle).toLowerCase() === handle);
-    if (!selected) throw new Error("Ajoute d’abord ce créateur à la sélection de cette instance avant d’ajouter sa vidéo.");
-  }
-  const record: TikTokVideoRecord = { ...metadata, id: metadata.videoId, source, status: "active", createdAt: new Date().toISOString(), ...(addedBy ? { addedBy } : {}) };
-  await putRecord(TIKTOK_VIDEO_COLLECTION, metadata.videoId, record as unknown as Record<string, unknown>);
-
-  // Le nom d’affichage vient des métadonnées officielles de la vidéo TikTok.
-  // oEmbed ne fournit pas de photo de profil ni de bio fiables : on ne les invente pas.
-  const creators = await listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION);
-  const creator = creators.find((item) => item.value.handle.toLowerCase() === handle);
-  if (creator) {
-    await putRecord(TIKTOK_CREATOR_COLLECTION, rkey(handle), {
-      ...creator.value,
-      displayName: metadata.authorName || creator.value.displayName || handle,
-      profileUrl: metadata.authorUrl,
-      avatarUrl: creator.value.avatarUrl || null,
-      bio: creator.value.bio || null,
-      updatedAt: new Date().toISOString(),
-    } as unknown as Record<string, unknown>);
-  }
-  return record;
-}
-
 function normalizeTikTokCreatorHandle(input: unknown) {
   if (typeof input !== "string" || input.length > 300) throw new Error("Compte TikTok invalide.");
   const raw = input.trim();
@@ -397,88 +358,6 @@ export async function upsertTikTokCreator(input: unknown, status: "selected" | "
   };
   await putRecord(TIKTOK_CREATOR_COLLECTION, rkey(handle), record as unknown as Record<string, unknown>);
   return record;
-}
-
-export async function upsertTikTokCreators(inputs: unknown[], status: "selected" | "approved") {
-  if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > 50) {
-    throw new Error("Ajoute entre 1 et 50 comptes à la fois.");
-  }
-  const normalized: string[] = [];
-  const invalid: Array<{ input: string; error: string }> = [];
-  for (const input of inputs) {
-    try {
-      const handle = normalizeTikTokCreatorHandle(input);
-      if (!normalized.includes(handle.toLowerCase())) normalized.push(handle.toLowerCase());
-    } catch (error) {
-      invalid.push({ input: String(input).slice(0, 300), error: error instanceof Error ? error.message : "Compte invalide." });
-    }
-  }
-  const agent = await getTikTokRepoAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
-  const existingRecords = await listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION);
-  const existingByHandle = new Map(existingRecords.map((item) => [item.value.handle.toLowerCase(), item.value]));
-  const added: TikTokCreatorRecord[] = [];
-  const failed: Array<{ handle: string; error: string }> = [...invalid.map((item) => ({ handle: item.input, error: item.error }))];
-  for (const handle of normalized) {
-    const existing = existingByHandle.get(handle);
-    const record: TikTokCreatorRecord = {
-      ...(existing || {}),
-      handle,
-      profileUrl: existing?.profileUrl || `https://www.tiktok.com/@${handle}`,
-      displayName: existing?.displayName || handle,
-      avatarUrl: existing?.avatarUrl || null,
-      bio: existing?.bio || null,
-      isVerified: existing?.isVerified ?? null,
-      profileDataStatus: existing?.profileDataStatus || "authorization_required",
-      status,
-      createdAt: existing?.createdAt || new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    try {
-      await agent.api.com.atproto.repo.putRecord({
-        repo: repo.data.did,
-        collection: TIKTOK_CREATOR_COLLECTION,
-        rkey: rkey(handle),
-        record: { $type: TIKTOK_CREATOR_COLLECTION, ...record },
-        validate: false,
-      });
-      added.push(record);
-    } catch (error) {
-      failed.push({ handle, error: error instanceof Error ? error.message : "Écriture impossible." });
-    }
-  }
-  return { added, failed, total: normalized.length, duplicatesRemoved: inputs.length - normalized.length - invalid.length };
-}
-
-export async function setTikTokCreatorBlock(input: unknown, blocked: boolean) {
-  if (typeof input !== "string" || !/^[A-Za-z0-9._-]{2,50}$/.test(input.replace(/^@/, ""))) throw new Error("Compte TikTok invalide.");
-  const handle = input.replace(/^@/, "").toLowerCase();
-  if (blocked) await putRecord(TIKTOK_BLOCK_COLLECTION, rkey(handle), { handle, createdAt: new Date().toISOString() });
-  else await deleteRecord(TIKTOK_BLOCK_COLLECTION, rkey(handle));
-  if (blocked) {
-    const videos = await listCollection<TikTokVideoRecord>(TIKTOK_VIDEO_COLLECTION);
-    for (const item of videos) {
-      if ((item.value.authorUrl.match(/@([^/?]+)/)?.[1] || "").toLowerCase() === handle) {
-        const updated = { ...item.value, status: "removed" };
-        await putRecord(TIKTOK_VIDEO_COLLECTION, item.value.videoId, updated as unknown as Record<string, unknown>);
-      }
-    }
-  }
-  return { handle, blocked };
-}
-
-export async function removeTikTokVideo(id: string) {
-  if (!/^\d{8,25}$/.test(id)) throw new Error("Identifiant vidéo invalide.");
-  await deleteRecord(TIKTOK_VIDEO_COLLECTION, id);
-}
-
-export async function removeTikTokCreator(input: unknown) {
-  if (typeof input !== "string" || !/^[A-Za-z0-9._-]{2,50}$/.test(input.replace(/^@/, ""))) throw new Error("Compte TikTok invalide.");
-  const handle = input.replace(/^@/, "").toLowerCase();
-  const agent = await getTikTokRepoAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
-  await agent.api.com.atproto.repo.deleteRecord({ repo: repo.data.did, collection: TIKTOK_CREATOR_COLLECTION, rkey: rkey(handle) });
-  return { handle };
 }
 
 export async function getTikTokVideoLikeState(videoId: string, did: string) {
