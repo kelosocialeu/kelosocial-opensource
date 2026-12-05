@@ -27,7 +27,7 @@ jobs:
           cp LICENSE /tmp/keep/LICENSE 2>/dev/null || true
           cp .github/workflows/opensource-import.yml /tmp/keep/opensource-import.yml
 
-          cp -a /tmp/kelo-source/. .
+          rsync -a --exclude='.git' /tmp/kelo-source/ ./
 
           mkdir -p .github/workflows
           cp /tmp/keep/opensource-import.yml .github/workflows/opensource-import.yml
@@ -56,7 +56,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          pattern = re.compile(r'kelo[\\s_-]?id|keloid|identity-verifications', re.I)
+          pattern = re.compile(r'kelo[\s_-]?id|keloid|identity-verifications', re.I)
           excluded = {'.git', 'node_modules', '.next', '.github'}
           hits = []
           for p in Path('.').rglob('*'):
