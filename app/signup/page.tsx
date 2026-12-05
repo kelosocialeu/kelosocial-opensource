@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AuthLayout from "@/components/layout/AuthLayout";
 import { useTranslation } from "@/components/providers/TranslationProvider";
-import { startKeloPdsSignup } from "@/lib/atproto/oauth-signup";
+import { isPdsSignupConfigured, PDS_OAUTH_URL, startPdsSignup } from "@/lib/atproto/oauth-signup";
 
 function getAge(date: string) {
   const birth = new Date(date);
@@ -27,7 +27,7 @@ function SignupForm() {
   const [error, setError] = useState("");
 
   const age = useMemo(() => getAge(birthDate), [birthDate]);
-  const valid = Boolean(birthDate) && age >= 18;
+  const valid = Boolean(birthDate) && age >= 18;\n  const pdsConfigured = isPdsSignupConfigured();\n  const pdsHost = PDS_OAUTH_URL ? new URL(PDS_OAUTH_URL).host : "";
 
   const createAccount = async () => {
     if (!valid) return;
@@ -36,14 +36,14 @@ function SignupForm() {
 
     try {
       const oauthReturn = searchParams.get("oauth_return") || "/login";
-      await startKeloPdsSignup(oauthReturn);
+      await startPdsSignup(oauthReturn);
     } catch (err) {
       console.error("Kelo PDS OAuth signup failed:", err);
       setLoading(false);
       setError(
         err instanceof Error
           ? err.message
-          : "Impossible d’ouvrir la création de compte Kelo PDS."
+          : "Impossible d’ouvrir la création de compte AT Protocol."
       );
     }
   };
@@ -51,11 +51,11 @@ function SignupForm() {
   return (
     <AuthLayout
       title={t("auth.signup.title", "Créer votre compte")}
-      tagline="La création du compte est maintenant effectuée directement par le PDS Kelo Social via AT Protocol OAuth."
+      tagline="Créez un compte auprès du fournisseur AT Protocol configuré pour cette instance."
     >
       <div className="flex flex-col gap-5">
         <div className="rounded-3xl border border-violet-100 bg-violet-50/70 p-5">
-          <p className="font-extrabold text-kelo-text">🔐 Création sécurisée sur le PDS Kelo Social</p>
+          <p className="font-extrabold text-kelo-text">🔐 Création sécurisée auprès de votre PDS</p>
           <p className="mt-2 text-sm leading-6 text-kelo-muted">
             En continuant, vous serez redirigé vers <strong>pds.kelosocial.eu</strong>.
             Le PDS réalise lui-même la création du compte, le choix de votre handle,
@@ -79,7 +79,7 @@ function SignupForm() {
 
         {birthDate && age < 18 && (
           <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-kelo-danger">
-            Vous devez avoir 18 ans ou plus pour créer un compte Kelo Social.
+            Vous devez avoir 18 ans ou plus pour créer un compte.
           </p>
         )}
 
@@ -91,20 +91,20 @@ function SignupForm() {
 
         <button
           type="button"
-          disabled={!valid || loading}
+          disabled={!valid || loading || !pdsConfigured}
           onClick={createAccount}
           className="w-full rounded-full bg-kelo-gradient px-5 py-4 font-extrabold text-white shadow-sm transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {loading ? "Ouverture du PDS…" : "Créer mon compte sur Kelo PDS"}
+          {loading ? "Ouverture du PDS…" : "Créer mon compte"}
         </button>
 
         <div className="rounded-2xl border border-kelo-border bg-kelo-background p-4 text-center text-xs leading-5 text-kelo-muted">
-          Après la création, vous reviendrez automatiquement sur Kelo Social.
+          Après la création, vous reviendrez automatiquement sur cette application.
           La <strong>connexion reste inchangée</strong> : e-mail ou handle + mot de passe.
         </div>
       </div>
 
-      <div className="mt-6 border-t border-kelo-border pt-4 text-center text-sm text-kelo-muted">
+      {!pdsConfigured && <p role="status" className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800">La création de compte est désactivée. Configurez NEXT_PUBLIC_PDS_URL et les paramètres OAuth dans votre déploiement.</p>}\n\n      <div className="mt-6 border-t border-kelo-border pt-4 text-center text-sm text-kelo-muted">
         Vous avez déjà un compte ?{" "}
         <Link href="/login" className="font-bold text-kelo-primary hover:underline">
           Se connecter
