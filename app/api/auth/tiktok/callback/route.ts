@@ -32,7 +32,7 @@ type TikTokVideo = {
 };
 
 function redirectToPage(_request: NextRequest, query: string) {
-  return NextResponse.redirect(new URL(`/tiktok/connect${query}`, "https://kelosocial.eu"));
+  return NextResponse.redirect(new URL(`/tiktok/connect${query}`, _request.nextUrl.origin));
 }
 
 export async function GET(request: NextRequest) {
@@ -128,8 +128,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Store the creator's explicit TikTok authorization in the Kelo PDS repository
-    // so Kelo Modération can display the authorized account after this browser session ends.
+    // Store the creator's explicit TikTok authorization in the repository configured by this instance.
     try {
       await saveAuthorizedTikTokCreator({
         username: profile.username,
@@ -142,7 +141,7 @@ export async function GET(request: NextRequest) {
         scopes: grantedScopes,
       });
     } catch (error) {
-      console.error("[TikTok OAuth] Could not sync authorized creator to Kelo PDS", error);
+      console.error("[TikTok OAuth] Could not sync authorized creator to the configured repository", error);
       return redirectToPage(request, "?error=moderation_sync");
     }
 
