@@ -45,23 +45,21 @@ function isTikTokCreatorActive(creator: Pick<TikTokCreatorRecord, "status">) {
 let adminAgent: AtpAgent | null = null;
 let adminAgentPromise: Promise<AtpAgent> | null = null;
 
-function adminRepoDid() {
-  const value = process.env.KELO_ADMIN_ATPROTO_IDENTIFIER?.trim() || "kelosocial.eu";
-  if (value.startsWith("did:")) return value;
-  return value;
+function tiktokRepoDid() {
+  return process.env.TIKTOK_REPO_DID?.trim() || "";
 }
 
-async function getAdminAgent() {
+async function getTikTokRepoAgent() {
   // Keep one authenticated agent per process. Calling getSession() before every
   // repository operation causes needless PDS requests; concurrent list calls
   // can otherwise trigger repeated logins and HTTP 429 RateLimitExceeded.
   if (adminAgent) return adminAgent;
   if (!adminAgentPromise) {
     adminAgentPromise = (async () => {
-      const service = process.env.KELO_ADMIN_PDS_URL?.trim() || "https://pds.kelosocial.eu";
-      const identifier = process.env.KELO_ADMIN_ATPROTO_IDENTIFIER?.trim() || "kelosocial.eu";
-      const password = process.env.KELO_ADMIN_ATPROTO_PASSWORD?.trim();
-      if (!password) throw new Error("KELO_ADMIN_ATPROTO_PASSWORD est absent de la configuration serveur.");
+      const service = process.env.TIKTOK_REPO_PDS_URL?.trim() || "";
+      const identifier = tiktokRepoDid();
+      const password = process.env.TIKTOK_REPO_APP_PASSWORD?.trim();
+      if (!service || !identifier || !password) throw new Error("Configurez TIKTOK_REPO_PDS_URL, TIKTOK_REPO_DID et TIKTOK_REPO_APP_PASSWORD pour activer le dépôt TikTok.");
       const agent = new AtpAgent({ service });
       await agent.login({ identifier, password });
       adminAgent = agent;
@@ -120,13 +118,15 @@ function rkey(value: string) {
 
 /** Read public TikTok curation records without opening an admin PDS session. */
 async function listPublicCollection<T>(collection: string): Promise<Array<{ uri: string; value: T }>> {
-  const service = process.env.KELO_ADMIN_PDS_URL?.trim() || "https://pds.kelosocial.eu";
+  const service = process.env.TIKTOK_REPO_PDS_URL?.trim() || "";
+  const repo = tiktokRepoDid();
+  if (!service || !repo) return [];
   const records: Array<{ uri: string; value: T }> = [];
   let cursor: string | undefined;
 
   do {
     const url = new URL("/xrpc/com.atproto.repo.listRecords", service);
-    url.searchParams.set("repo", adminRepoDid());
+    url.searchParams.set("repo", repo);
     url.searchParams.set("collection", collection);
     url.searchParams.set("limit", "100");
     if (cursor) url.searchParams.set("cursor", cursor);
@@ -152,8 +152,8 @@ async function listPublicCollection<T>(collection: string): Promise<Array<{ uri:
 }
 
 async function listCollection<T>(collection: string): Promise<Array<{ uri: string; value: T }>> {
-  const agent = await getAdminAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: adminRepoDid() });
+  const agent = await getTikTokRepoAgent();
+  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
   let cursor: string | undefined;
   const records: Array<{ uri: string; value: T }> = [];
   do {
@@ -178,9 +178,9 @@ async function deleteRecord(collection: string, key: string) {
 
 export async function listTikTokVideos() {
   const [videos, creators, blocks] = await Promise.all([
-    listCollection<TikTokVideoRecord>(TIKTOK_VIDEO_COLLECTION),
-    listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION),
-    listCollection<{ handle: string }>(TIKTOK_BLOCK_COLLECTION),
+    listPublicCollection<TikTokVideoRecord>(TIKTOK_VIDEO_COLLECTION),
+    listPublicCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION),
+    listPublicCollection<{ handle: string }>(TIKTOK_BLOCK_COLLECTION),
   ]);
   const blocked = new Set(blocks.map((item) => String(item.value.handle || "").toLowerCase()));
   const selected = new Set(creators.filter((item) => isTikTokCreatorActive(item.value)).map((item) => String(item.value.handle || "").toLowerCase()));
@@ -510,7 +510,7 @@ export async function setTikTokVideoLike(videoId: string, did: string, liked: bo
 
 export async function checkTikTokVideoAvailability(videoId: string) {
   if (!/^\d{8,25}$/.test(videoId)) throw new Error("Identifiant vidéo invalide.");
-  const videos = await listCollection<TikTokVideoRecord>(TIKTOK_VIDEO_COLLECTION);
+  const videos = await listPublicCollection<TikTokVideoRecord>(TIKTOK_VIDEO_COLLECTION);
   const existing = videos.find((item) => item.value.videoId === videoId);
   if (!existing || existing.value.status !== "active") return { removed: false, found: false };
   try {
@@ -521,7 +521,6 @@ export async function checkTikTokVideoAvailability(videoId: string) {
     if (!/introuvable, privée ou supprimée|n’a pas retourné une vidéo intégrable/i.test(message)) {
       return { removed: false, found: true, retry: true };
     }
-    await putRecord(TIKTOK_VIDEO_COLLECTION, videoId, { ...existing.value, status: "removed", removedAt: new Date().toISOString() } as unknown as Record<string, unknown>);
     return { removed: true, found: true };
   }
 }
