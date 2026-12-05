@@ -1,12 +1,10 @@
 import { AtpAgent } from "@atproto/api";
 
-export const CERTIFICATION_COLLECTION = "eu.kelosocial.certification";
-export const ADMIN_REPO_HANDLE =
-  process.env.KELO_ADMIN_ATPROTO_IDENTIFIER?.trim() || "kelosocial.eu";
-export const KELO_ADMIN_DID = process.env.NEXT_PUBLIC_KELO_ADMIN_DID?.trim() || "";
-export const KELO_ADMIN_HANDLE =
-  process.env.KELO_ADMIN_ATPROTO_IDENTIFIER?.trim() || "kelosocial.eu";
-export const ADMIN_REPO_PDS_URL = "https://pds.kelosocial.eu";
+export const CERTIFICATION_COLLECTION = process.env.PUBLIC_CERTIFICATION_COLLECTION?.trim() || "eu.example.certification";
+export const CERTIFICATION_REPO_DID = process.env.PUBLIC_CERTIFICATION_REPO_DID?.trim() || "";
+export const CERTIFICATION_ADMIN_DID = process.env.PUBLIC_CERTIFICATION_ADMIN_DID?.trim() || "";
+export const CERTIFICATION_ADMIN_HANDLE = process.env.PUBLIC_CERTIFICATION_ADMIN_HANDLE?.trim() || "";
+export const CERTIFICATION_PDS_URL = process.env.PUBLIC_CERTIFICATION_PDS_URL?.trim() || "";
 
 export type CertificationStatus = "certified" | "trusted-verifier";
 
@@ -65,11 +63,11 @@ function parseCertificationRecord(value: unknown): CertificationRecord | null {
     issuerDid:
       typeof record.issuerDid === "string" && record.issuerDid.trim()
         ? record.issuerDid.trim()
-        : KELO_ADMIN_DID || undefined,
+        : CERTIFICATION_ADMIN_DID || undefined,
     issuerHandle:
       typeof record.issuerHandle === "string" && record.issuerHandle.trim()
         ? normalizeHandle(record.issuerHandle)
-        : normalizeHandle(KELO_ADMIN_HANDLE),
+        : normalizeHandle(CERTIFICATION_ADMIN_HANDLE),
   };
 }
 
@@ -93,13 +91,14 @@ function cacheRecords(records: CertificationRecord[]) {
 }
 
 async function fetchAllRecordsDirect(): Promise<CertificationRecord[]> {
-  const agent = new AtpAgent({ service: ADMIN_REPO_PDS_URL });
+  if (!CERTIFICATION_PDS_URL || !CERTIFICATION_REPO_DID) return [];
+  const agent = new AtpAgent({ service: CERTIFICATION_PDS_URL });
   const records: CertificationRecord[] = [];
   let cursor: string | undefined;
 
   do {
     const response = await agent.api.com.atproto.repo.listRecords({
-      repo: ADMIN_REPO_HANDLE,
+      repo: CERTIFICATION_REPO_DID,
       collection: CERTIFICATION_COLLECTION,
       limit: 100,
       cursor,
@@ -117,7 +116,7 @@ async function fetchAllRecordsDirect(): Promise<CertificationRecord[]> {
 
 async function fetchAllRecords(): Promise<CertificationRecord[]> {
   if (typeof window !== "undefined") {
-    const response = await fetch(`/api/kelo/certifications?ts=${Date.now()}`, {
+    const response = await fetch(`/api/certifications?ts=${Date.now()}`, {
       cache: "no-store",
       headers: {
         Accept: "application/json",
@@ -139,10 +138,7 @@ async function fetchAllRecords(): Promise<CertificationRecord[]> {
 }
 
 export async function listCertifications(forceRefresh = false): Promise<CertificationRecord[]> {
-  const isAdminView =
-    typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
-
-  if (forceRefresh || isAdminView) {
+  if (forceRefresh) {
     allRecordsCache = null;
     allRecordsExpiresAt = 0;
     pendingAllRecords = null;
@@ -224,12 +220,12 @@ export function canRevokeCertification(
   if (!certification) return false;
   const normalizedRequesterDid = normalizeDid(requesterDid);
   if (!normalizedRequesterDid) return false;
-  if (KELO_ADMIN_DID && normalizedRequesterDid === normalizeDid(KELO_ADMIN_DID)) return true;
+  if (CERTIFICATION_ADMIN_DID && normalizedRequesterDid === normalizeDid(CERTIFICATION_ADMIN_DID)) return true;
   return !!certification.issuerDid && normalizedRequesterDid === normalizeDid(certification.issuerDid);
 }
 
 export function canManageTrustedVerifiers(requesterDid: string): boolean {
-  return !!KELO_ADMIN_DID && normalizeDid(requesterDid) === normalizeDid(KELO_ADMIN_DID);
+  return !!CERTIFICATION_ADMIN_DID && normalizeDid(requesterDid) === normalizeDid(CERTIFICATION_ADMIN_DID);
 }
 
 export function clearCertificationCache(subjectDid?: string): void {
