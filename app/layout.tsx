@@ -29,9 +29,9 @@ export const metadata: Metadata = {
   other: { "mobile-web-app-capable": "yes" },
   formatDetection: { telephone: false },
   icons: {
-    icon: [{ url: APP_LOGO, type: "image/png" }],
-    shortcut: [{ url: APP_LOGO, type: "image/png" }],
-    apple: [{ url: APP_LOGO, type: "image/png" }],
+    icon: [{ url: APP_LOGO, type: "image/svg+xml" }],
+    shortcut: [{ url: APP_LOGO, type: "image/svg+xml" }],
+    apple: [{ url: APP_LOGO, type: "image/svg+xml" }],
   },
   openGraph: {
     type: "website",
