@@ -10,7 +10,7 @@ export default function VerificationPolicyPage() {
         </p>
         <section className="space-y-4 text-sm leading-7 text-kelo-muted">
           <h2 className="text-xl font-bold text-kelo-text">1. Fonctionnalités incluses</h2>
-          <p>Cette édition open source ne fournit aucun service de vérification d’identité, aucun contrôle humain d’identité et aucune connexion à Kelo ID. Elle ne crée ni ne délivre automatiquement de badge de vérification.</p>
+          <p>Cette édition open source ne fournit aucun service externe de vérification d’identité ni aucun contrôle humain d’identité. Elle ne crée ni ne délivre automatiquement de badge de vérification.</p>
           <h2 className="text-xl font-bold text-kelo-text">2. Certifications publiques facultatives</h2>
           <p>Le code peut afficher des enregistrements de certification publics provenant d’un dépôt AT Protocol configuré par l’exploitant. Ce flux est désactivé tant que ses paramètres ne sont pas renseignés. L’affichage d’un enregistrement public ne constitue pas, à lui seul, une vérification d’identité réalisée par cette application.</p>
           <h2 className="text-xl font-bold text-kelo-text">3. Services externes</h2>
