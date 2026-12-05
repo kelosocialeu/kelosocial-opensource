@@ -33,7 +33,6 @@ function protectText(text) {
   const patterns = [
     /\{[^{}]+\}/g,
     /Kelo Social/g,
-    /Kelo ID/g,
     /AT Protocol/g,
     /POEditor/g,
     /@[A-Za-z0-9._-]+/g,
