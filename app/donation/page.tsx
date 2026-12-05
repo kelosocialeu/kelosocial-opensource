@@ -43,10 +43,14 @@ export default function DonationPage() {
                 <p className="mt-4 max-w-xl text-base leading-7 text-white/90 md:text-lg">
                   {t("donation.intro", "le projet avance grâce à celles et ceux qui croient en un réseau social plus ouvert. Si vous le souhaitez, vous pouvez soutenir le projet par un don volontaire.")}
                 </p>
-                <a href={DONATION_URL} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-white px-6 py-3 font-extrabold text-kelo-primary shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
-                  <Coffee className="h-5 w-5" /> {t("donation.cta", "Faire un don sur Ko-fi")} <span aria-hidden="true">↗</span>
-                </a>
-                <p className="mt-3 text-xs text-white/75">{t("donation.external", "Vous serez redirigé vers Ko-fi pour effectuer votre don.")}</p>
+                {DONATION_URL ? (
+                  <>
+                    <a href={DONATION_URL} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-white px-6 py-3 font-extrabold text-kelo-primary shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl">
+                      <Coffee className="h-5 w-5" /> {t("donation.cta", "Faire un don")} <span aria-hidden="true">↗</span>
+                    </a>
+                    <p className="mt-3 text-xs text-white/75">{t("donation.external", "Vous serez redirigé vers le service de don configuré par l’exploitant.")}</p>
+                  </>
+                ) : <p className="mt-7 text-sm text-white/80">Aucun service de don n’est configuré pour cette instance.</p>}
               </div>
             </section>
 
@@ -54,7 +58,7 @@ export default function DonationPage() {
               <article className="rounded-3xl border border-kelo-border bg-white p-6">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-kelo-background text-kelo-primary"><Sparkles className="h-5 w-5" /></div>
                 <h2 className="mt-4 text-xl font-black">{t("donation.whyTitle", "Faire grandir le projet")}</h2>
-                <p className="mt-2 text-sm leading-6 text-kelo-muted">{t("donation.whyText", "Les dons peuvent contribuer aux frais techniques et à l’amélioration progressive de le projet, tout en préservant son indépendance.")}</p>
+                <p className="mt-2 text-sm leading-6 text-kelo-muted">{t("donation.whyText", "Les dons peuvent contribuer aux frais techniques et à l’amélioration progressive du projet, tout en préservant son indépendance.")}</p>
               </article>
               <article className="rounded-3xl border border-kelo-border bg-white p-6">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-kelo-background text-kelo-primary"><ShieldCheck className="h-5 w-5" /></div>
@@ -62,7 +66,7 @@ export default function DonationPage() {
                 <p className="mt-2 text-sm leading-6 text-kelo-muted">{t("donation.voluntaryText", "Les dons ne sont pas obligatoires pour utiliser le projet. Aucun achat ni abonnement n’est nécessaire pour participer à la communauté.")}</p>
               </article>
             </section>
-            <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-5 text-kelo-muted">{t("donation.note", "Merci de faire partie de l’aventure le projet, que vous donniez ou non. Votre présence et vos retours comptent aussi.")}</p>
+            <p className="mx-auto mt-6 max-w-2xl text-center text-xs leading-5 text-kelo-muted">{t("donation.note", "Merci de faire partie de l’aventure de ce projet, que vous donniez ou non. Votre présence et vos retours comptent aussi.")}</p>
           </div>
         </main>
       </div>
