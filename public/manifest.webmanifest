@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Kelo Social",
-  "short_name": "Kelo",
-  "description": "Le réseau social européen décentralisé propulsé par AT Protocol",
+  "name": "Social Network",
+  "short_name": "Social",
+  "description": "Réseau social décentralisé basé sur AT Protocol",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "/feed",
@@ -15,9 +15,9 @@
   "categories": ["social", "communication"],
   "icons": [
     {
-      "src": "https://kelosocial.sirv.com/logo.png",
+      "src": "/brand-placeholder.svg",
       "sizes": "any",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
