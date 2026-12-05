@@ -165,14 +165,14 @@ async function listCollection<T>(collection: string): Promise<Array<{ uri: strin
 }
 
 async function putRecord(collection: string, key: string, value: Record<string, unknown>) {
-  const agent = await getAdminAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: adminRepoDid() });
+  const agent = await getTikTokRepoAgent();
+  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
   await agent.api.com.atproto.repo.putRecord({ repo: repo.data.did, collection, rkey: key, record: { $type: collection, ...value }, validate: false });
 }
 
 async function deleteRecord(collection: string, key: string) {
-  const agent = await getAdminAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: adminRepoDid() });
+  const agent = await getTikTokRepoAgent();
+  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
   await agent.api.com.atproto.repo.deleteRecord({ repo: repo.data.did, collection, rkey: key });
 }
 
@@ -413,8 +413,8 @@ export async function upsertTikTokCreators(inputs: unknown[], status: "selected"
       invalid.push({ input: String(input).slice(0, 300), error: error instanceof Error ? error.message : "Compte invalide." });
     }
   }
-  const agent = await getAdminAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: adminRepoDid() });
+  const agent = await getTikTokRepoAgent();
+  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
   const existingRecords = await listCollection<TikTokCreatorRecord>(TIKTOK_CREATOR_COLLECTION);
   const existingByHandle = new Map(existingRecords.map((item) => [item.value.handle.toLowerCase(), item.value]));
   const added: TikTokCreatorRecord[] = [];
@@ -475,8 +475,8 @@ export async function removeTikTokVideo(id: string) {
 export async function removeTikTokCreator(input: unknown) {
   if (typeof input !== "string" || !/^[A-Za-z0-9._-]{2,50}$/.test(input.replace(/^@/, ""))) throw new Error("Compte TikTok invalide.");
   const handle = input.replace(/^@/, "").toLowerCase();
-  const agent = await getAdminAgent();
-  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: adminRepoDid() });
+  const agent = await getTikTokRepoAgent();
+  const repo = await agent.api.com.atproto.repo.describeRepo({ repo: tiktokRepoDid() });
   await agent.api.com.atproto.repo.deleteRecord({ repo: repo.data.did, collection: TIKTOK_CREATOR_COLLECTION, rkey: rkey(handle) });
   return { handle };
 }
