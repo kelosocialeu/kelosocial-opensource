@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout
       title="Mot de passe oublié"
-      tagline="Saisissez votre handle ou votre adresse e-mail. Un seul des deux suffit."
+      tagline="Saisissez l’adresse e-mail associée au compte et, si nécessaire, son handle AT Protocol."
     >
       {step === "request" && (
         <form onSubmit={requestReset} className="flex flex-col gap-5">
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
             autoComplete="username"
             value={identifier}
             onChange={(event) => setIdentifier(event.target.value)}
-            placeholder="votre-compte.kelosocial.eu"
+            placeholder="votre-compte.exemple.eu"
           />
 
           <div className="text-center text-xs font-semibold uppercase tracking-wide text-kelo-muted">
@@ -115,7 +115,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           <Input
-            label="Adresse e-mail (facultatif)"
+            label="Adresse e-mail associée au compte"
             type="email"
             autoComplete="email"
             value={email}
