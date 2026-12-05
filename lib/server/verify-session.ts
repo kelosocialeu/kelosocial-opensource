@@ -49,15 +49,6 @@ function parseSession(value: unknown): SessionCredentials {
   };
 }
 
-// Aucun compte administrateur n'est préconfiguré dans l'édition publique.
-function configuredAdminDids(): Set<string> {
-  return new Set((process.env.ADMIN_DIDS || "").split(",").map(normalizeDid).filter(Boolean));
-}
-
-export function isAdminDid(did: string): boolean {
-  return configuredAdminDids().has(normalizeDid(did));
-}
-
 /** Ignore totalement pdsUrl fourni par le client. */
 export async function verifySession(value: unknown): Promise<VerifiedSession> {
   const session = parseSession(value);
@@ -104,12 +95,6 @@ export async function verifySession(value: unknown): Promise<VerifiedSession> {
     if (error instanceof SessionVerificationError) throw error;
     throw new SessionVerificationError("La session n’est pas valide auprès du PDS officiel.");
   }
-}
-
-export async function requireAdmin(value: unknown): Promise<VerifiedSession> {
-  const session = await verifySession(value);
-  if (!isAdminDid(session.did)) throw new SessionVerificationError("Accès réservé aux administrateurs.", 403);
-  return session;
 }
 
 export async function createVerifiedSessionAgent(value: unknown, verified: VerifiedSession): Promise<AtpAgent> {
