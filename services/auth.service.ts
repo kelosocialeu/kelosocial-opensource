@@ -227,34 +227,6 @@ export async function login(credentials: LoginCredentials): Promise<AtpSession> 
   return session;
 }
 
-export async function loginWithKeloIdSession(session: AtpSession): Promise<AtpSession> {
-  if (!session?.accessJwt || !session?.refreshJwt || !session?.handle || !session?.did || !session?.pdsUrl) throw new AuthError("Session Kelo ID incomplète.");
-  saveSession(session);
-  try {
-    const agent = await resumeAgentSession(session);
-    await ensureKeloTrial(agent, session.did);
-    const current = getStoredSession();
-    if (!current) throw new AuthError("La session Kelo ID n’a pas pu être enregistrée.");
-    if (current.did !== session.did) throw new AuthError("La session Kelo ID ne correspond pas au compte confirmé.");
-    // Le suivi ne transmet que le DID, le handle et la méthode. Aucun jeton
-    // de session ou secret Kelo ID n'est envoyé à l'API de statistiques.
-    try {
-      await fetch("/api/login-activity", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session: current, method: "qr-kelo-id" }),
-        cache: "no-store",
-        keepalive: true,
-      });
-    } catch (trackingError) {
-      console.warn("Suivi de connexion Kelo ID indisponible :", trackingError);
-    }
-    return current;
-  } catch (error) {
-    if (error instanceof AuthError) throw error;
-    throw new AuthError("La session transmise par Kelo ID ne peut pas être validée. Scannez un nouveau QR.");
-  }
-}
 
 export function logout() { clearCachedAgent(); sessionStorage.clear(); }
 export function getStoredSession() { return sessionStorage.get(); }
