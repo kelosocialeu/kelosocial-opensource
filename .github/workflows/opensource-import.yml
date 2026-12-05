@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   import:
@@ -34,9 +33,19 @@ jobs:
           trap 'code=$?; echo "IMPORT_FAILED=$code"; git status --short; exit "$code"' ERR
 
           test -d kelo-source/.git
+          mkdir -p /tmp/keep
+          cp .github/workflows/opensource-import.yml /tmp/keep/opensource-import.yml
+          cp LICENSE /tmp/keep/LICENSE 2>/dev/null || true
 
           # Copier les sources sans toucher au dépôt Git de destination.
           tar -C kelo-source --exclude=.git -cf - . | tar -C . -xf -
+
+          # Ne pas importer les workflows du dépôt source ; conserver celui-ci.
+          rm -rf .github/workflows
+          mkdir -p .github/workflows
+          cp /tmp/keep/opensource-import.yml .github/workflows/opensource-import.yml
+          if [ -f /tmp/keep/LICENSE ]; then cp /tmp/keep/LICENSE LICENSE; fi
+          rm -rf kelo-source
 
           # Retirer les éléments internes d'administration.
           rm -rf app/admin app/api/admin components/admin
