@@ -4,9 +4,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const API = "https://api.github.com";
-const REPO = process.env.GITHUB_FEEDBACK_REPO || "kelosocialeu/kelo-social";
+const REPO = process.env.GITHUB_FEEDBACK_REPO?.trim() || "";
 const TOKEN = process.env.GITHUB_FEEDBACK_TOKEN;
-const PUBLIC_REPLY_MARKER = "[REPONSE PUBLIQUE]";
+const PUBLIC_REPLY_MARKER = "[PUBLIC_REPLY]";
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME?.trim() || "Social Network";
 
 type GitHubIssue = {
   number: number;
@@ -59,7 +60,7 @@ export async function GET() {
 
     const issues = (await response.json()) as GitHubIssue[];
     const reviews = await Promise.all(
-      issues.filter((issue) => !issue.pull_request && issue.title.startsWith("Avis Kelo Social —")).map(async (issue) => {
+      issues.filter((issue) => !issue.pull_request && issue.title.startsWith("Avis —")).map(async (issue) => {
         const commentsResponse = await fetch(
           `${API}/repos/${REPO}/issues/${issue.number}/comments?per_page=100`,
           { headers: headers(), cache: "no-store", signal: AbortSignal.timeout(10000) }
@@ -73,7 +74,7 @@ export async function GET() {
               id: comment.id,
               body: comment.body.slice(PUBLIC_REPLY_MARKER.length).trim(),
               date: comment.created_at,
-              author: "Administration Kelo Social",
+              author: "Équipe de modération",
             }));
         }
 
@@ -81,7 +82,7 @@ export async function GET() {
         const match = body.match(/\*\*Avis public\*\*\s*\n([\s\S]*?)(?:\n---\n|$)/);
         return {
           id: issue.number,
-          title: issue.title.replace(/^Avis Kelo Social\s*[-:—]\s*/i, ""),
+          title: issue.title.replace(/^Avis\s*[-:—]\s*/i, ""),
           body: match?.[1]?.trim() || body,
           date: issue.created_at,
           replies,
@@ -143,7 +144,7 @@ export async function POST(request: Request) {
       method: "POST",
       headers: headers(),
       body: JSON.stringify({
-        title: `Avis Kelo Social — ${category} — ${rating}/5`,
+        title: `Avis ${APP_NAME} — ${category} — ${rating}/5`,
         body: [
           "**Avis public**",
           message,
