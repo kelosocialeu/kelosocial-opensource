@@ -17,7 +17,7 @@ const REPO_APP_PASSWORD =
   process.env.KELO_ADMIN_ATPROTO_PASSWORD?.trim() ||
   process.env.CERTIFICATION_REPO_APP_PASSWORD?.trim() ||
   "";
-type LoginMethod = "password";
+type LoginMethod = "password" | "qr-kelo-id";
 
 function normalizeDid(value: string) { return value.trim().toLowerCase(); }
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     const session = body?.session;
     const method = body?.method as LoginMethod;
 
-    if (method !== "password") {
+    if (method !== "password" && method !== "qr-kelo-id") {
       return NextResponse.json({ error: "Méthode de connexion invalide." }, { status: 400 });
     }
 
