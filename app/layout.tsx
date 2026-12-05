@@ -13,13 +13,13 @@ import ProfileEditBridge from "@/components/profile/ProfileEditBridge";
 import { AuthProvider } from "@/components/providers/AuthProvider";
 import { TranslationProvider } from "@/components/providers/TranslationProvider";
 
-const APP_NAME = "Kelo Social";
-const APP_TITLE = "Kelo Social — Le réseau social européen, libre et vérifié";
-const APP_DESCRIPTION = "Kelo Social est un réseau social européen décentralisé basé sur AT Protocol. Gardez le contrôle de vos données, vérifiez votre profil avec Kelo ID et rejoignez une communauté moderne, sans publicité.";
-const APP_LOGO = "https://kelosocial.sirv.com/logo.png";
+const APP_NAME = "Social Network";
+const APP_TITLE = "Social Network — Réseau social décentralisé";
+const APP_DESCRIPTION = "Un réseau social décentralisé basé sur AT Protocol. Personnalisez votre expérience et gardez le contrôle de vos données.";
+const APP_LOGO = "/brand-placeholder.svg";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.kelosocial.eu"),
+  metadataBase: new URL("https://example.com"),
   applicationName: APP_NAME,
   title: { default: APP_TITLE, template: `%s · ${APP_NAME}` },
   description: APP_DESCRIPTION,
@@ -35,11 +35,11 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://www.kelosocial.eu/",
+    url: "/",
     siteName: APP_NAME,
     title: APP_TITLE,
     description: APP_DESCRIPTION,
-    images: [{ url: APP_LOGO, alt: "Logo Kelo Social" }],
+    images: [{ url: APP_LOGO, alt: "Logo du projet" }],
   },
   twitter: {
     card: "summary",
