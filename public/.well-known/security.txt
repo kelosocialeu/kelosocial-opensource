@@ -1,4 +1,4 @@
 Contact: https://github.com/kelosocialeu/kelosocial-opensource/security/advisories/new
 Expires: 2027-12-19T23:59:59.000Z
 Preferred-Languages: fr, en, nl
-Canonical: https://github.com/kelosocialeu/kelosocial-opensource/security/policy
+Canonical: https://raw.githubusercontent.com/kelosocialeu/kelosocial-opensource/main/public/.well-known/security.txt
