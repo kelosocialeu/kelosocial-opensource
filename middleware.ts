@@ -46,10 +46,6 @@ export function middleware(request: NextRequest) {
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
   }
 
-  if (request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/")) {
-    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  }
-
   return response;
 }
 
