@@ -34,20 +34,10 @@ npm ci
 npm run dev
 ```
 
-Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Le flux public du Journal est désactivé tant que ses paramètres ne sont pas fournis. Le panneau administrateur minimal est disponible avec `ADMIN_DIDS`. Les outils internes Kelo, les fonctions de vérification d’identité et la certification restent exclus. N’ajoutez jamais de secrets au dépôt.
+Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Le flux public du Journal est désactivé tant que ses paramètres ne sont pas fournis. Les routes d'administration, de vérification et de certification ne sont pas incluses. N'ajoutez jamais de secrets au dépôt.
 
 Avant toute mise en production, vérifiez les routes, les dépendances, les conditions d'utilisation des services externes et la sécurité. Respectez la licence du dépôt ainsi que les droits applicables aux marques et aux ressources tierces.
 
-## Connexion facultative avec Kelo ID
-
-La page de connexion peut proposer un QR Kelo ID. Cette intégration est facultative et fonctionne avec le service Kelo ID configuré par l’exploitant. Elle nécessite `KELO_ID_URL` et `KELO_ID_SHARED_SECRET` côté serveur. La clé partagée doit être identique à `KELO_SOCIAL_SHARED_SECRET` configurée sur Kelo ID. Ne préfixez jamais cette clé avec `NEXT_PUBLIC_`.
-
-Le QR est temporaire, la vérification passe par des routes serveur et le statut de connexion est lié à un état aléatoire de 256 bits. Kelo ID doit être à jour avec la prise en charge du paramètre `clientState` sur la route de statut des challenges. Le compte doit satisfaire les règles d’éligibilité Kelo ID et avoir activé la connexion réutilisable Kelo Social. Les comptes hébergés sur un autre PDS ne sont pas automatiquement éligibles à ce parcours.
-
-## Administration de l’instance
-
-Configurez `ADMIN_DIDS` avec une liste de DID exacts séparés par des virgules, puis `ADMIN_PASSWORD`, `ADMIN_TOTP_SECRET` (Base32) et `ADMIN_SESSION_SECRET` (au moins 32 caractères). L’accès à `/admin` exige une session AT Protocol validée auprès du PDS, un DID autorisé, le mot de passe administrateur et un code TOTP à six chiffres. La session administrateur est signée, HttpOnly, SameSite=Strict et limitée à huit heures. Cinq tentatives incorrectes déclenchent un verrouillage temporaire côté processus. L’absence de DID configuré n’accorde aucun accès administrateur. Les actions sensibles doivent toujours vérifier les droits côté serveur ; masquer un bouton dans l’interface ne constitue pas un contrôle d’accès.
-
 ## En-têtes de sécurité
 
-Le middleware applique une CSP avec nonce, des protections anti-framing, des en-têtes de politique de permissions et HSTS en production. Vérifiez les intégrations externes de votre propre instance avant d’ajouter des domaines à la CSP.
+Le middleware applique une CSP avec nonce, des protections anti-framing, des en-têtes de politique de permissions et HSTS en production. Vérifiez les intégrations externes de votre propre instance avant d'ajouter des domaines à la CSP.
