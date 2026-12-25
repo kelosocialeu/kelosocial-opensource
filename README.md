@@ -46,7 +46,7 @@ Le QR est temporaire, la vérification passe par des routes serveur et le statut
 
 ## Administration de l’instance
 
-Configurez `ADMIN_DIDS` avec une liste de DID exacts séparés par des virgules. Le serveur vérifie la session auprès du PDS AT Protocol avant d’autoriser l’accès à `/admin`. L’absence de DID configuré n’accorde aucun accès administrateur. Les actions sensibles doivent toujours vérifier les droits côté serveur ; masquer un bouton dans l’interface ne constitue pas un contrôle d’accès.
+Configurez `ADMIN_DIDS` avec une liste de DID exacts séparés par des virgules, puis `ADMIN_PASSWORD`, `ADMIN_TOTP_SECRET` (Base32) et `ADMIN_SESSION_SECRET` (au moins 32 caractères). L’accès à `/admin` exige une session AT Protocol validée auprès du PDS, un DID autorisé, le mot de passe administrateur et un code TOTP à six chiffres. La session administrateur est signée, HttpOnly, SameSite=Strict et limitée à huit heures. Cinq tentatives incorrectes déclenchent un verrouillage temporaire côté processus. L’absence de DID configuré n’accorde aucun accès administrateur. Les actions sensibles doivent toujours vérifier les droits côté serveur ; masquer un bouton dans l’interface ne constitue pas un contrôle d’accès.
 
 ## En-têtes de sécurité
 
