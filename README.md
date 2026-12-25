@@ -34,7 +34,7 @@ npm ci
 npm run dev
 ```
 
-Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Le flux public du Journal est désactivé tant que ses paramètres ne sont pas fournis. Les routes d'administration, de vérification et de certification ne sont pas incluses. N'ajoutez jamais de secrets au dépôt.
+Copiez `.env.example` vers `.env.local`, puis renseignez uniquement les intégrations que vous avez configurées. Le flux public du Journal est désactivé tant que ses paramètres ne sont pas fournis. Le panneau administrateur minimal est disponible avec `ADMIN_DIDS`. Les outils internes Kelo, les fonctions de vérification d’identité et la certification restent exclus. N’ajoutez jamais de secrets au dépôt.
 
 Avant toute mise en production, vérifiez les routes, les dépendances, les conditions d'utilisation des services externes et la sécurité. Respectez la licence du dépôt ainsi que les droits applicables aux marques et aux ressources tierces.
 
