@@ -5,7 +5,6 @@ import AuthLayout from "@/components/layout/AuthLayout";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import AuthSuccessAnimation from "@/components/auth/AuthSuccessAnimation";
-import KeloIdLogin from "@/components/auth/KeloIdLogin";
 import { useAuth } from "@/hooks/useAuth";
 import { useTranslation } from "@/components/providers/TranslationProvider";
 
@@ -33,7 +32,6 @@ export default function LoginPage() {
         {error && <p role="alert" className="text-sm font-medium text-kelo-danger">{error}</p>}
         <Button type="submit" loading={loading}>{needsCode ? "Valider le code" : "Se connecter"}</Button>
       </form>
-      <KeloIdLogin />
       <div className="mt-5"><Link href="/signup" className="block w-full rounded-full bg-kelo-background py-3.5 text-center font-bold">Créer un nouveau compte</Link></div>
       <div className="mt-4 text-center"><Link href="/" className="inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold text-kelo-primary transition hover:bg-kelo-background">← Retour à l’accueil</Link></div>
     </AuthLayout>
