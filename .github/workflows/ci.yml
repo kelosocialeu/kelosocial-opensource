@@ -26,16 +26,23 @@ jobs:
       - name: Vérifier le build de production
         run: npm run build
 
-      - name: Vérifier l'absence des intégrations privées d'origine
+      - name: Vérifier les fonctionnalités d’instance et la séparation des secrets
         shell: bash
         run: |
           set -e
-          test ! -e app/admin
-          test ! -e app/api/admin
+          test -f app/admin/page.tsx
+          test -f app/api/admin/access/route.ts
+          test -f app/api/auth/kelo-id/challenge/route.ts
+          test -f app/api/auth/kelo-id/status/route.ts
           test ! -e app/verifier
           test ! -e app/api/register/route.ts
           test ! -e components/admin
-          if grep -RniE 'Kelo ID|kelo-id|qr-kelo-id|pds\\.kelosocial\\.eu|KELO_ADMIN|PDS_ADMIN_PASSWORD|ADMIN_DIDS|mod\\.kelosocial\\.eu|kelosocial\\.sirv\\.com' app components hooks lib scripts public docs --exclude='README.md' 2>/dev/null; then
-            echo "Une référence à une intégration privée Kelo a été trouvée."
+          test ! -f .env.local
+          if grep -RniE 'NEXT_PUBLIC_KELO_ID_SHARED_SECRET|KELO_SOCIAL_SHARED_SECRET[[:space:]]*=' app components hooks lib scripts public docs .env.example 2>/dev/null; then
+            echo 'Un secret Kelo ID semble exposé côté client ou commité en clair.'
+            exit 1
+          fi
+          if grep -RniE 'pds\.kelosocial\.eu|KELO_ADMIN|PDS_ADMIN_PASSWORD|mod\.kelosocial\.eu|kelosocial\.sirv\.com' app components hooks lib scripts public docs --exclude='README.md' 2>/dev/null; then
+            echo 'Une référence à l’infrastructure privée Kelo a été trouvée.'
             exit 1
           fi
